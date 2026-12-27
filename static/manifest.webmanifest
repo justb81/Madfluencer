@@ -1,8 +1,8 @@
 {
 	"id": "/",
-	"name": "PWA Template",
-	"short_name": "PWA",
-	"description": "A SvelteKit + Svelte 5 + Tailwind 4 progressive web app.",
+	"name": "Madfluencer",
+	"short_name": "Madfluencer",
+	"description": "Vom Kanal zum Konzern: satirische Creator-zu-Medienmogul-Simulation.",
 	"start_url": ".",
 	"scope": ".",
 	"display_override": ["window-controls-overlay", "standalone"],

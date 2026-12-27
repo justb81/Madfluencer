@@ -1,17 +1,17 @@
 {
-  "name": "pwa-template",
+  "name": "madfluencer",
   "version": "0.1.0",
   "private": true,
-  "description": "Client-only Progressive Web App template (SvelteKit + Svelte 5 + Tailwind 4).",
+  "description": "Satirische Creator-zu-Medienmogul-Simulation als offlinefähige PWA (SvelteKit, Svelte 5, Tailwind 4).",
   "license": "Apache-2.0",
   "author": "Bastian Rang",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/justb81/pwa_template.git"
+    "url": "git+https://github.com/justb81/Madfluencer.git"
   },
-  "homepage": "https://github.com/justb81/pwa_template#readme",
+  "homepage": "https://github.com/justb81/Madfluencer#readme",
   "bugs": {
-    "url": "https://github.com/justb81/pwa_template/issues"
+    "url": "https://github.com/justb81/Madfluencer/issues"
   },
   "type": "module",
   "packageManager": "pnpm@11.9.0",
