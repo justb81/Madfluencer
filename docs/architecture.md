@@ -3,148 +3,121 @@
 
 # Architecture
 
-The single source of truth for this project's architecture, structured along the twelve
-[arc42](https://arc42.org/) chapters. Put new architecture content in the chapter it belongs to
-rather than appending it, and cite it from code and docs as `docs/architecture.md §N` — those
-references are verified by `pnpm docs:check`.
+Die zentrale Quelle für die Architektur von Madfluencer, gegliedert nach den zwölf [arc42](https://arc42.org/)-Kapiteln. Neue Architekturinhalte gehören in das passende Kapitel statt ans Ende. Verweise aus Code und Doku lauten `docs/architecture.md §N`; `pnpm docs:check` verifiziert sie.
 
-As shipped, this repository is a **template**: the chapters below describe the base that an app
-built on it inherits. Replace the content with the real app's architecture as it grows; keep the
-chapter numbering, because the references point at it.
+Das Spielkonzept steht im Game Design Document ([`GDD.md`](GDD.md)). Dieses Dokument beschreibt, wie es technisch umgesetzt wird. Der aktuelle Stand ist der PWA-Rahmen aus dem Template; der Simulationskern ist geplant und als solcher gekennzeichnet.
 
 ## 1. Introduction and Goals
 
-A client-only Progressive Web App template (SvelteKit + Svelte 5 + Tailwind 4). It exists so a new
-PWA starts from a green build with the toolchain, the PWA plumbing and the CI/release automation
-already wired together, rather than from an empty directory.
+Madfluencer ist eine satirische Creator-zu-Medienmogul-Simulation als rein clientseitige, offlinefähige Progressive Web App (SvelteKit, Svelte 5, Tailwind 4). Der Spieler steigt vom Ein-Personen-Kanal über ein WG-Haus und einen Sender zum Medienkonzern auf und plant dabei Woche für Woche Inhalte, Werbung und Beziehungen.
 
 ### 1.1 Quality goals
 
-Installable and offline-capable out of the box; no server to operate; a change is either green
-across every gate in §10 or it does not merge.
+- Installierbar und offline spielbar, ohne Server und ohne Konto.
+- Reproduzierbare Simulation: gleicher Seed und gleiche Eingaben ergeben gleiche Ergebnisse.
+- Erklärbare Ergebnisse: Die Auswertung nennt die Haupteinflussfaktoren.
+- Offene, modbare Inhalte, getrennt vom Code.
+- Jede Änderung muss alle Gates aus §10 bestehen, sonst wird sie nicht gemerged.
 
 ### 1.2 Stakeholders
 
-The maintainer (see `CODEOWNERS`), and anyone starting a new app from this template.
+Der Maintainer (siehe `CODEOWNERS`), Spielerinnen und Spieler, Mitwirkende an Code und Inhaltspaketen.
 
 ## 2. Constraints
 
-- **No backend.** `adapter-static` emits a prerendered shell that hydrates and then runs entirely
-  in the browser. Anything requiring a server is out of scope for the template itself.
-- **No third-party runtime dependencies.** No analytics, no CDN loading, no external calls from the
-  running page — everything the app needs is part of the build output.
-- **Permissive licenses only.** Production dependencies must carry an OSI-approved permissive
-  license; `pnpm licenses:check` enforces the allowlist in `scripts/check-licenses.mjs`.
-- **Apache-2.0 with per-file SPDX headers.** See §8.4.
+- **Kein Backend.** `adapter-static` erzeugt eine vorgerenderte Seite, die im Browser hydriert und vollständig clientseitig läuft.
+- **Keine Drittanbieter zur Laufzeit.** Keine Analytics, kein CDN, keine externen Aufrufe der laufenden Seite. Es gibt keine Anbindung an echte Plattform-APIs; alle Plattformen sind simuliert und fiktiv.
+- **Permissive Lizenzen.** Produktionsabhängigkeiten brauchen eine OSI-konforme permissive Lizenz; `pnpm licenses:check` erzwingt die Allowlist in `scripts/check-licenses.mjs`.
+- **Apache-2.0 mit SPDX-Headern pro Datei.** Siehe §8.4.
+- **Eigenständige Hommage.** Keine Namen, Figuren, Texte oder Assets des Originals Mad TV; keine realen Marken oder Personen im Spiel.
 
 ## 3. Context and Scope
 
-The app is delivered as static files over HTTPS and runs in the user's browser. It has no external
-system it talks to; the only outward interfaces are the browser platform APIs (service worker,
-web app manifest, storage) and the hosting origin that serves the build output.
+Die App wird als statische Dateien über HTTPS ausgeliefert und läuft im Browser des Spielers. Es gibt kein externes System. Schnittstellen sind die Browser-Plattform-APIs (Service Worker, Web-App-Manifest, lokaler Speicher) und der Hosting-Ursprung, der den Build ausliefert. Inhaltspakete und Spielstände werden lokal importiert und exportiert.
 
 ## 4. Solution Strategy
 
-Client-only rendering with a prerendered shell, a hand-written service worker for offline use, and
-app-wide state as Svelte 5 runes singletons. Every architectural decision that constrains later
-work is recorded in §9.
+Clientseitiges Rendering mit vorgerenderter Hülle, handgeschriebener Service Worker für den Offline-Betrieb und App-weiter Zustand als Svelte-5-Runes-Singletons. Die geplante Simulation ist ein deterministischer, UI-freier TypeScript-Kern; Inhalte liegen als validierte JSON-Pakete getrennt vom Code, Plattformschwellen als versionierte Konfiguration. Entscheidungen, die spätere Arbeit einschränken, stehen in §9.
 
 ## 5. Building Block View
 
 ### 5.1 App shell
 
-`src/app.html`, `src/routes/+layout.svelte`, `src/routes/+layout.ts`, `src/routes/+page.svelte`,
-`src/routes/layout.css`. `+layout.ts` sets `ssr = false` + `prerender = true`. `+layout.svelte`
-registers the service worker in production (and sheds a stale worker in dev), renders the update
-banner and mounts the global toast host. `layout.css` holds the Tailwind import plus the semantic
-design tokens.
+`src/app.html`, `src/routes/+layout.svelte`, `src/routes/+layout.ts`, `src/routes/+page.svelte`, `src/routes/layout.css`. `+layout.ts` setzt `ssr = false` und `prerender = true`. `+layout.svelte` registriert den Service Worker in Produktion (und entfernt einen veralteten Worker in dev), zeigt das Update-Banner und hängt den globalen Toast-Host ein. `layout.css` enthält den Tailwind-Import und die semantischen Design-Tokens.
 
 ### 5.2 PWA infrastructure
 
-`src/service-worker.ts` precaches the app shell cache-first. `src/lib/state/update.svelte.ts`
-detects a waiting worker and drives the reload banner; `state/toast.svelte.ts` is the notification
-singleton; `state/windowChrome.svelte.ts` tracks Window Controls Overlay state.
+`src/service-worker.ts` precached den App-Shell cache-first. `src/lib/state/update.svelte.ts` erkennt einen wartenden Worker und steuert das Reload-Banner; `state/toast.svelte.ts` ist das Benachrichtigungs-Singleton; `state/windowChrome.svelte.ts` verfolgt den Window-Controls-Overlay-Zustand.
 
 ### 5.3 Pure logic
 
-`src/lib/utils/` holds framework-free logic in plain `.ts` files — the only tree the coverage gate
-in §10 holds to a hard threshold.
+`src/lib/utils/` enthält frameworkfreie Logik in reinen `.ts`-Dateien. Nur dieser Baum unterliegt der harten Coverage-Schwelle aus §10.
+
+### 5.4 Simulation core (planned)
+
+Geplant ist ein Modulschnitt: `core/` (Zeit, Wirtschaft, Reichweitenmodell, Ereignisse, Beziehungen, Konkurrenz-KI), `content/` (JSON-Pakete mit Schema-Validierung), `ui/` (Bildschirme und Komponenten) und `config/` (Plattformschwellen und Balancing mit Stand-Datum). `core/` hängt weder von Svelte noch vom DOM ab und liegt deshalb im Node-testbaren Bereich. Die fachliche Beschreibung steht im GDD, Kapitel 6 und 9.
 
 ## 6. Runtime View
 
-First visit: the prerendered shell loads, hydrates, and the service worker installs and precaches.
-Return visit: the shell is served from cache, so the app starts offline. When a new worker is
-installed it deliberately stays in the "waiting" state rather than calling `skipWaiting()` itself;
-the open page keeps running the version it loaded until the user accepts the update banner, which
-posts `SKIP_WAITING` and reloads.
+Erster Besuch: Die vorgerenderte Hülle lädt und hydriert, der Service Worker installiert und precached. Wiederkehrender Besuch: Die Hülle kommt aus dem Cache, die App startet also offline. Ein neu installierter Worker bleibt bewusst im Zustand „waiting“ und ruft `skipWaiting()` nicht selbst auf; die offene Seite läuft auf der geladenen Version weiter, bis der Spieler das Update-Banner bestätigt. Das Banner sendet `SKIP_WAITING` und lädt neu.
+
+Geplante Spielschleife: Wochenrückblick, Ereignisse, Planung, Haus, Verträge, Simulation der Woche, Auswertung (GDD, Kapitel 4).
 
 ## 7. Deployment View
 
-`npm`-free, pnpm-based build producing a static `build/` directory. `.github/workflows/deploy.yml`
-is called by the release workflow, builds with `BASE_PATH` set to the GitHub Pages subpath and
-publishes the artifact to Pages. Any static host works equally well.
+Ein pnpm-basierter Build erzeugt ein statisches Verzeichnis `build/`. `.github/workflows/deploy.yml` wird vom Release-Workflow aufgerufen, baut mit gesetztem `BASE_PATH` für den GitHub-Pages-Unterpfad und veröffentlicht das Artefakt. Jeder statische Host funktioniert ebenso.
 
 ## 8. Cross-cutting Concepts
 
 ### 8.1 State
 
-App-wide state lives in `src/lib/state/*.svelte.ts` as plain classes exported as singletons, using
-`$state` runes. Anything touching browser APIs is guarded so it stays inert during prerender and in
-non-supporting environments.
+App-weiter Zustand liegt in `src/lib/state/*.svelte.ts` als einfache Klassen, die als Singletons exportiert werden und `$state`-Runes nutzen. Alles, was Browser-APIs berührt, ist abgesichert und bleibt beim Prerender und in nicht unterstützenden Umgebungen inaktiv. Spielzustand wird von der Simulation getrennt gehalten und lokal gespeichert, mit Export und Import als Datei.
 
 ### 8.2 Offline and caching
 
-The service worker precaches the build output and static assets cache-first. It is the only place
-caching policy is expressed.
+Der Service Worker precached Build-Ausgabe und statische Assets cache-first. Er ist der einzige Ort, an dem Caching-Politik formuliert wird.
 
 ### 8.3 Supply-chain hygiene
 
-A newly published dependency version may only be adopted once it is at least seven days old. This
-is enforced twice: `cooldown` in `.github/dependabot.yml` for bump PRs, and `minimumReleaseAge` in
-`pnpm-workspace.yaml` at install time — including on `pnpm install --frozen-lockfile`, which
-re-verifies every entry already in the lockfile.
+Eine neu veröffentlichte Abhängigkeitsversion darf erst übernommen werden, wenn sie mindestens sieben Tage alt ist. Das wird doppelt erzwungen: `cooldown` in `.github/dependabot.yml` für Update-PRs und `minimumReleaseAge` in `pnpm-workspace.yaml` bei der Installation, auch bei `pnpm install --frozen-lockfile`, das jeden Eintrag der Lockdatei erneut prüft.
 
 ### 8.4 Licensing
 
-Apache-2.0. Every first-party file opens with an SPDX copyright line followed by the license
-identifier, in the comment syntax of its language; `pnpm headers:check` verifies it and
-`--fix` inserts what is missing. Vendored, generated and comment-less files are excluded with a
-per-entry reason in `scripts/check-spdx-headers.mjs`.
+Apache-2.0. Jede eigene Datei beginnt mit einer SPDX-Copyright-Zeile gefolgt von der Lizenzkennung, in der Kommentarsyntax ihrer Sprache; `pnpm headers:check` prüft das, `--fix` ergänzt fehlende Header. Vendorte, generierte und kommentarlose Dateien sind in `scripts/check-spdx-headers.mjs` mit jeweils einer Begründung ausgenommen. Grafiken, Musik und Inhaltspakete werden getrennt mit Herkunft und Lizenz ausgewiesen.
 
 ## 9. Architecture Decisions
 
-- **Client-only over SSR.** No server to run, host or secure; the cost is no server-rendered HTML
-  for crawlers and no request-time data.
-- **Opt-in service-worker updates.** A silently swapped worker can replace the app mid-interaction;
-  the waiting-worker + banner flow (§6) trades one extra click for that guarantee.
-- **Runes singletons over stores.** Runes are the forward-looking Svelte 5 API and keep state
-  classes plain and unit-testable.
-- **SPDX headers over REUSE.** Full REUSE conformance would need a `REUSE.toml` asserting copyright
-  over JSON and binary files, some of which are generated or vendored — a claim this project will
-  not make. See the rationale at the top of `scripts/check-spdx-headers.mjs`.
-- **pnpm over npm.** npm has no install-time equivalent of `minimumReleaseAge` (§8.3).
+- **Client-only statt SSR.** Kein Server, den man betreiben oder absichern müsste; der Preis ist kein serverseitiges HTML für Crawler und keine Daten zur Anfragezeit.
+- **Opt-in-Service-Worker-Updates.** Ein stillschweigend ausgetauschter Worker kann die App mitten in einer Interaktion ersetzen; Waiting-Worker plus Banner (§6) tauscht einen zusätzlichen Klick gegen diese Garantie.
+- **Runes-Singletons statt Stores.** Runes sind die zukunftsweisende Svelte-5-API und halten Zustandsklassen schlicht und testbar.
+- **Deterministischer Simulationskern.** Seed-basierter Zufall macht Balancing und Regressionstests reproduzierbar.
+- **Deklarative Inhaltspakete.** Zunächst nur JSON-Daten, keine ausführbaren Mod-Skripte; das hält Import, Kompatibilität und Sicherheit überschaubar.
+- **Simulierte, fiktive Plattformen.** Keine echten APIs, keine Marken; reale Schwellen stehen als Konfiguration mit Stand-Datum.
+- **SPDX-Header statt REUSE.** Volle REUSE-Konformität bräuchte eine `REUSE.toml`, die Urheberschaft über JSON- und Binärdateien behauptet, von denen manche generiert oder vendort sind. Diesen Anspruch erhebt das Projekt nicht. Begründung am Anfang von `scripts/check-spdx-headers.mjs`.
+- **pnpm statt npm.** npm kennt kein Gegenstück zu `minimumReleaseAge` bei der Installation (§8.3).
 
 ## 10. Quality Requirements
 
-Every change passes, locally and in CI: `pnpm lint`, `pnpm format:check`, `pnpm typecheck`,
-`pnpm test` (with the coverage threshold on `src/lib/utils/**`), `pnpm build` and the Playwright
-end-to-end suite. Independently of those, and without the `paths-ignore` the CI pipeline uses,
-`pnpm headers:check` and `pnpm docs:check` run on **every** change. CodeQL, `pnpm audit`, the
-license allowlist and an SBOM run on dependency changes and weekly.
+Jede Änderung besteht lokal und in CI: `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test` (mit Coverage-Schwelle für `src/lib/utils/**`), `pnpm build` und die Playwright-E2E-Suite. Unabhängig davon laufen `pnpm headers:check` und `pnpm docs:check` ohne das `paths-ignore` der CI-Pipeline bei **jeder** Änderung. CodeQL, `pnpm audit`, die Lizenz-Allowlist und eine SBOM laufen bei Abhängigkeitsänderungen und wöchentlich.
+
+Für die Simulation gilt zusätzlich: Headless-Läufe mit festen Seeds prüfen, dass keine Einzelstrategie dominiert.
 
 ## 11. Risks and Technical Debt
 
-- The PWA icons in `static/` are placeholders and must be replaced before a real release.
-- `src/lib/utils/greeting.ts` and its spec are illustrative and meant to be deleted once real code
-  exists — the coverage threshold is scoped to that directory and needs a real inhabitant.
-- Being client-only, there is no server-side place to keep a secret; anything shipped is public.
+- Die PWA-Icons in `static/` sind Platzhalter und müssen vor einem Release ersetzt werden.
+- `src/lib/utils/greeting.ts` und seine Spec sind Beispiele und werden gelöscht, sobald echter Code existiert; die Coverage-Schwelle ist auf dieses Verzeichnis begrenzt und braucht einen echten Bewohner.
+- Reale Plattformschwellen ändern sich; die Konfiguration muss ihr Stand-Datum tragen und gepflegt werden.
+- Der Umfang des Spiels ist groß; der MVP beschränkt sich auf die Phasen 0 bis 2.
+- Clientseitig gibt es keinen Ort für Geheimnisse; alles, was ausgeliefert wird, ist öffentlich.
 
 ## 12. Glossary
 
-| Term      | Meaning                                                                                    |
-| --------- | ------------------------------------------------------------------------------------------ |
-| App shell | The prerendered HTML/CSS/JS skeleton cached for offline start-up.                          |
-| BASE_PATH | Build-time subpath prefix, set by the deploy workflow for GitHub Pages project sites.      |
-| Cooldown  | Minimum age a published dependency version must reach before adoption (§8.3).              |
-| SPDX      | Machine-readable license/copyright metadata carried in each file header (§8.4).            |
-| WCO       | Window Controls Overlay — the installed-desktop mode that draws the app into the titlebar. |
+| Term      | Meaning                                                                                       |
+| --------- | --------------------------------------------------------------------------------------------- |
+| App shell | Das vorgerenderte HTML/CSS/JS-Gerüst, das für den Offline-Start gecacht wird.                 |
+| BASE_PATH | Build-Zeit-Unterpfad, den der Deploy-Workflow für GitHub-Pages-Projektseiten setzt.            |
+| Cluster   | Zielgruppen-Segment mit Interessen, Größe, Loyalität und Werbetoleranz (GDD, Kapitel 6.1).      |
+| Cooldown  | Mindestalter einer veröffentlichten Abhängigkeitsversion vor der Übernahme (§8.3).             |
+| Inhaltspaket | Versioniertes JSON-Paket mit Formaten, Clustern, Bewohnern und Ereignissen.                |
+| SPDX      | Maschinenlesbare Lizenz-/Copyright-Metadaten im Dateikopf (§8.4).                              |
+| WCO       | Window Controls Overlay: installierter Desktop-Modus, der die App in die Titelleiste zeichnet. |

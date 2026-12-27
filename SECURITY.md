@@ -3,9 +3,9 @@
 
 # Security Policy
 
-This repository is a Progressive Web App template. It has no backend and stores
-nothing server-side, but the code it ships is the starting point for other apps —
-so a flaw here propagates. Responsible disclosure is appreciated.
+Madfluencer is a client-only Progressive Web App game. It has no backend and
+stores nothing server-side; saves and imported content packs stay in the
+browser. Responsible disclosure is still appreciated.
 
 ## Reporting a vulnerability
 
@@ -13,7 +13,7 @@ so a flaw here propagates. Responsible disclosure is appreciated.
 discussions, or pull requests.**
 
 Instead, report privately via GitHub's
-[private vulnerability reporting](https://github.com/justb81/pwa_template/security/advisories/new)
+[private vulnerability reporting](https://github.com/justb81/Madfluencer/security/advisories/new)
 ("Report a vulnerability" under the repository's **Security** tab). If that is
 unavailable to you, contact the maintainer [@justb81](https://github.com/justb81)
 privately to arrange a disclosure channel.
@@ -66,10 +66,13 @@ entirely in the browser. The security-relevant areas are therefore:
   survives a reload.
 - The **update flow**, which deliberately keeps a newly installed worker in the
   waiting state until the user accepts it.
+- **Import of saves and content packs** (planned): files loaded by the player
+  are untrusted input and must be validated against a schema before use. Packs
+  are declarative JSON only; executable scripts are not supported.
 - The **build and release pipeline** in [`.github/workflows/`](.github/workflows/),
   which has write access to the repository and publishes to GitHub Pages.
 - The **dependency graph**, since everything shipped is bundled client-side.
 
-There is no server-side place to keep a secret in an app built on this template:
-anything included in the build is public. Reports that depend on that being
+There is no server-side place to keep a secret in a client-only app: anything
+included in the build is public. Reports that depend on that being
 misunderstood are out of scope, but feel free to ask if you're unsure.
