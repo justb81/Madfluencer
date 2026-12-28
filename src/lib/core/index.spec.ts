@@ -4,7 +4,30 @@
 import { describe, expect, it } from 'vitest';
 // eslint-disable @typescript-eslint/no-unused-vars
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-import { createRng, XorShift128Plus, advanceTime, advanceDay, createInitialTime, Resources, initialResources, consumeEnergy, restoreEnergy, gainMoney, gainTrust, gainBrandReputation, gainTrendKnowledge, applyBurnout, FormatFactor, calculateReach, getFormatFactor, defaultBaseReach, GameTime, type Event, type EventResult, type ResolvedEvent } from './index.js';
+import {
+  createRng,
+  XorShift128Plus,
+  advanceTime,
+  advanceDay,
+  createInitialTime,
+  Resources,
+  initialResources,
+  consumeEnergy,
+  restoreEnergy,
+  gainMoney,
+  gainTrust,
+  gainBrandReputation,
+  gainTrendKnowledge,
+  applyBurnout,
+  FormatFactor,
+  calculateReach,
+  getFormatFactor,
+  defaultBaseReach,
+  GameTime,
+  type Event,
+  type EventResult,
+  type ResolvedEvent,
+} from './index.js';
 
 describe('XorShift128Plus PRNG', () => {
   it('produces deterministic output from the same seed', () => {
@@ -205,22 +228,30 @@ describe('calculateReach', () => {
   it('produces deterministic output with same seed', () => {
     const rng1 = createRng(42);
     const rng2 = createRng(42);
-    const c1 = calculateReach({ cliprush: 120, deepview: 80, livenest: 40, posegram: 60 }, 1000, 0.8, 1.0, 0.9, 0.5, rng1);
-    const c2 = calculateReach({ cliprush: 120, deepview: 80, livenest: 40, posegram: 60 }, 1000, 0.8, 1.0, 0.9, 0.5, rng2);
-    expect(c1).toBe(c2);
-  });
-
-  it('uses default base reach when platform keys are missing', () => {
-    const rng = createRng(42);
-    const result = calculateReach(
-      {},
+    const c1 = calculateReach(
+      { cliprush: 120, deepview: 80, livenest: 40, posegram: 60 },
       1000,
       0.8,
       1.0,
       0.9,
       0.5,
-      rng,
+      rng1,
     );
+    const c2 = calculateReach(
+      { cliprush: 120, deepview: 80, livenest: 40, posegram: 60 },
+      1000,
+      0.8,
+      1.0,
+      0.9,
+      0.5,
+      rng2,
+    );
+    expect(c1).toBe(c2);
+  });
+
+  it('uses default base reach when platform keys are missing', () => {
+    const rng = createRng(42);
+    const result = calculateReach({}, 1000, 0.8, 1.0, 0.9, 0.5, rng);
     // When baseReachByPlatform has no keys, ?? 0 gives 0, so base = 0, reach = 0
     expect(result).toBe(0);
   });
