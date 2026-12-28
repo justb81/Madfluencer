@@ -74,10 +74,7 @@ export type GameTime = {
  * Advances the game time by one slot.
  * Wraps around day/week/phase as needed.
  */
-export function advanceTime(
-  time: GameTime,
-  rng: XorShift128Plus // eslint-disable-line no-unused-vars
-): GameTime {
+export function advanceTime(time: GameTime): GameTime {
   const slotsPerDay = 4;
   let { week, day, slot, phase } = time;
 
@@ -97,8 +94,8 @@ export function advanceTime(
 /**
  * Advances time by one full day (4 slots).
  */
-export function advanceDay(time: GameTime, rng: XorShift128Plus // eslint-disable-line no-unused-vars): GameTime {
-  return advanceTime(time, rng);
+export function advanceDay(time: GameTime): GameTime {
+  return advanceTime(time);
 }
 
 /**
@@ -139,8 +136,7 @@ export function initialResources(): Resources {
  */
 export function consumeEnergy(
   resources: Resources,
-  cost: number,
-  rng: XorShift128Plus // eslint-disable-line no-unused-vars
+  cost: number
 ): { resources: Resources; success: boolean } {
   if (resources.energy >= cost) {
     resources.energy -= cost;
@@ -185,8 +181,7 @@ export function gainMoney(
  */
 export function gainTrust(
   resources: Resources,
-  amount: number,
-  rng: XorShift128Plus // eslint-disable-line no-unused-vars
+  amount: number
 ): Resources {
   resources.trust = Math.min(100, resources.trust + amount);
   return resources;
@@ -197,8 +192,7 @@ export function gainTrust(
  */
 export function gainBrandReputation(
   resources: Resources,
-  amount: number,
-  rng: XorShift128Plus // eslint-disable-line no-unused-vars
+  amount: number
 ): Resources {
   resources.brandReputation = Math.min(100, resources.brandReputation + amount);
   return resources;
@@ -209,8 +203,7 @@ export function gainBrandReputation(
  */
 export function gainTrendKnowledge(
   resources: Resources,
-  amount: number,
-  rng: XorShift128Plus // eslint-disable-line no-unused-vars
+  amount: number
 ): Resources {
   resources.trendKnowledge += amount;
   return resources;
@@ -220,8 +213,7 @@ export function gainTrendKnowledge(
  * Apply burnout if energy is depleted.
  */
 export function applyBurnout(
-  resources: Resources,
-  rng: XorShift128Plus // eslint-disable-line no-unused-vars
+  resources: Resources
 ): Resources {
   if (resources.energy <= 0) {
     resources.burnout = Math.min(100, resources.burnout + 10);
