@@ -137,7 +137,7 @@ export function initialResources(): Resources {
  */
 export function consumeEnergy(
   resources: Resources,
-  cost: number
+  cost: number,
 ): { resources: Resources; success: boolean } {
   if (resources.energy >= cost) {
     resources.energy -= cost;
@@ -152,11 +152,7 @@ export function consumeEnergy(
 /**
  * Restores energy over time (e.g., between weeks).
  */
-export function restoreEnergy(
-  resources: Resources,
-  amount: number,
-  maxEnergy: number
-): Resources {
+export function restoreEnergy(resources: Resources, amount: number, maxEnergy: number): Resources {
   resources.energy = Math.min(maxEnergy, resources.energy + amount);
   // Resting reduces burnout slightly
   if (amount > 0) {
@@ -171,7 +167,7 @@ export function restoreEnergy(
 export function gainMoney(
   resources: Resources,
   amount: number,
-  rng: XorShift128Plus // eslint-disable-line no-unused-vars
+  rng: XorShift128Plus, // eslint-disable-line no-unused-vars
 ): Resources {
   resources.money += Math.round(amount * (1 + rng.random() * 0.1)); // small variance
   return resources;
@@ -180,10 +176,7 @@ export function gainMoney(
 /**
  * Gain trust (e.g., from good content, honest labeling).
  */
-export function gainTrust(
-  resources: Resources,
-  amount: number
-): Resources {
+export function gainTrust(resources: Resources, amount: number): Resources {
   resources.trust = Math.min(100, resources.trust + amount);
   return resources;
 }
@@ -191,10 +184,7 @@ export function gainTrust(
 /**
  * Gain brand reputation.
  */
-export function gainBrandReputation(
-  resources: Resources,
-  amount: number
-): Resources {
+export function gainBrandReputation(resources: Resources, amount: number): Resources {
   resources.brandReputation = Math.min(100, resources.brandReputation + amount);
   return resources;
 }
@@ -202,10 +192,7 @@ export function gainBrandReputation(
 /**
  * Gain trend knowledge (e.g., from observing trends).
  */
-export function gainTrendKnowledge(
-  resources: Resources,
-  amount: number
-): Resources {
+export function gainTrendKnowledge(resources: Resources, amount: number): Resources {
   resources.trendKnowledge += amount;
   return resources;
 }
@@ -213,9 +200,7 @@ export function gainTrendKnowledge(
 /**
  * Apply burnout if energy is depleted.
  */
-export function applyBurnout(
-  resources: Resources
-): Resources {
+export function applyBurnout(resources: Resources): Resources {
   if (resources.energy <= 0) {
     resources.burnout = Math.min(100, resources.burnout + 10);
     resources.energy = Math.max(0, resources.energy - 5);
@@ -254,7 +239,7 @@ export function calculateReach(
   // Saturation modifier [0, 1] - decreases with repetition
   saturation: number,
   // Random seed-based factor [0.9, 1.1]
-  rng: XorShift128Plus // eslint-disable-line no-unused-vars
+  rng: XorShift128Plus, // eslint-disable-line no-unused-vars
 ): number {
   const randomFactor = 0.9 + rng.random() * 0.2; // [0.9, 1.1]
   const fit = Math.max(0, Math.min(1, tagFit));
@@ -263,17 +248,9 @@ export function calculateReach(
 
   // R = base × cluster_size × fit × format_factor × quality × saturation × random
   const base =
-    ((baseReachByPlatform['cliprush'] ?? 0) +
-      (baseReachByPlatform['deepview'] ?? 0)) /
-    2 /* average base */;
-  const reach =
-    base *
-    clusterSize *
-    fit *
-    formatFactor *
-    qualityClamped *
-    sat *
-    randomFactor;
+    ((baseReachByPlatform['cliprush'] ?? 0) + (baseReachByPlatform['deepview'] ?? 0)) /
+    2; /* average base */
+  const reach = base * clusterSize * fit * formatFactor * qualityClamped * sat * randomFactor;
 
   return Math.floor(reach);
 }
@@ -284,7 +261,10 @@ export function calculateReach(
 export function getFormatFactor(
   platformId: string,
   format: 'short' | 'long' | 'live' | 'text',
-  platformsConfig: readonly { id: string; formats: Record<'short' | 'long' | 'live' | 'text', number> }[]
+  platformsConfig: readonly {
+    id: string;
+    formats: Record<'short' | 'long' | 'live' | 'text', number>;
+  }[],
 ): number {
   const platform = platformsConfig.find((p) => p.id === platformId);
   if (!platform) return 0;
