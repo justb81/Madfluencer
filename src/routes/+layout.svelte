@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import './layout.css';
-  import Toast from '$lib/components/ui/Toast.svelte';
+  import Toast from '$lib/ui/Toast.svelte';
   import { browser, dev, version } from '$app/environment';
   import { base } from '$app/paths';
   import { updateStatus } from '$lib/state/update.svelte.js';

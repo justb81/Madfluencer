@@ -36,6 +36,103 @@ export default defineConfig(
     },
   },
   {
+    files: ['src/lib/core/**/*.{ts,js}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'svelte',
+              message: 'src/lib/core/ must not import Svelte (docs/architecture.md §5.4).',
+            },
+          ],
+          patterns: [
+            {
+              group: [
+                'svelte/*',
+                '$app/*',
+                '$env/*',
+                '$lib/ui',
+                '$lib/ui/*',
+                '$lib/state',
+                '$lib/state/*',
+                '**/ui',
+                '**/ui/*',
+                '**/state',
+                '**/state/*',
+                '*.svelte',
+                '**/*.svelte',
+                '*.svelte.ts',
+                '**/*.svelte.ts',
+                '*.svelte.js',
+                '**/*.svelte.js',
+              ],
+              message:
+                'src/lib/core/ must stay free of Svelte, SvelteKit runtime, UI, and state imports (docs/architecture.md §5.4).',
+            },
+          ],
+        },
+      ],
+      'no-restricted-globals': [
+        'error',
+        ...[
+          'window',
+          'document',
+          'navigator',
+          'localStorage',
+          'sessionStorage',
+          'indexedDB',
+          'location',
+          'history',
+          'screen',
+          'fetch',
+          'XMLHttpRequest',
+          'WebSocket',
+          'HTMLElement',
+          'Element',
+          'Node',
+          'Document',
+          'Window',
+          'Event',
+          'CustomEvent',
+          'EventTarget',
+          'requestAnimationFrame',
+          'cancelAnimationFrame',
+          'matchMedia',
+          'alert',
+          'confirm',
+          'prompt',
+          'setTimeout',
+          'setInterval',
+          'clearTimeout',
+          'clearInterval',
+        ].map((name) => ({
+          name,
+          message: `src/lib/core/ must not use browser/DOM global "${name}" (docs/architecture.md §5.4).`,
+        })),
+      ],
+      'no-restricted-properties': [
+        'error',
+        ...[
+          'window',
+          'document',
+          'navigator',
+          'localStorage',
+          'sessionStorage',
+          'indexedDB',
+          'location',
+          'history',
+          'fetch',
+        ].map((property) => ({
+          object: 'globalThis',
+          property,
+          message: `src/lib/core/ must not access browser/DOM API "globalThis.${property}" (docs/architecture.md §5.4).`,
+        })),
+      ],
+    },
+  },
+  {
     // Override or add rule settings here, such as:
     // 'svelte/button-has-type': 'error'
     rules: {},

@@ -5,7 +5,7 @@
 
 Die zentrale Quelle für die Architektur von Madfluencer, gegliedert nach den zwölf [arc42](https://arc42.org/)-Kapiteln. Neue Architekturinhalte gehören in das passende Kapitel statt ans Ende. Verweise aus Code und Doku lauten `docs/architecture.md §N`; `pnpm docs:check` verifiziert sie.
 
-Das Spielkonzept steht im Game Design Document ([`GDD.md`](GDD.md)). Dieses Dokument beschreibt, wie es technisch umgesetzt wird. Der aktuelle Stand ist der PWA-Rahmen aus dem Template; der Simulationskern ist geplant und als solcher gekennzeichnet.
+Das Spielkonzept steht im Game Design Document ([`GDD.md`](GDD.md)). Dieses Dokument beschreibt, wie es technisch umgesetzt wird. Der aktuelle Stand umfasst den PWA-Rahmen, die Modulstruktur (`core/`, `content/`, `config/`, `ui/`) sowie die validierte Plattform- und Phase-0-Balancing-Konfiguration; Simulationslogik und Inhaltspakete sind als geplant gekennzeichnet.
 
 ## 1. Introduction and Goals
 
@@ -47,15 +47,22 @@ Clientseitiges Rendering mit vorgerenderter Hülle, handgeschriebener Service Wo
 
 ### 5.2 PWA infrastructure
 
-`src/service-worker.ts` precached den App-Shell cache-first. `src/lib/state/update.svelte.ts` erkennt einen wartenden Worker und steuert das Reload-Banner; `state/toast.svelte.ts` ist das Benachrichtigungs-Singleton; `state/windowChrome.svelte.ts` verfolgt den Window-Controls-Overlay-Zustand.
+`src/service-worker.ts` precached den App-Shell cache-first. `src/lib/state/update.svelte.ts` erkennt einen wartenden Worker und steuert das Reload-Banner; `state/toast.svelte.ts` ist das Benachrichtigungs-Singleton (dargestellt durch `src/lib/ui/Toast.svelte`); `state/windowChrome.svelte.ts` verfolgt den Window-Controls-Overlay-Zustand.
 
 ### 5.3 Pure logic
 
-`src/lib/utils/` enthält frameworkfreie Logik in reinen `.ts`-Dateien. Nur dieser Baum unterliegt der harten Coverage-Schwelle aus §10.
+Frameworkfreie Logik liegt in reinen `.ts`-Dateien unter `src/lib/core/`, `src/lib/config/`, `src/lib/content/` und (bei Bedarf für modulübergreifende Helfer) `src/lib/utils/`. Diese Bäume unterliegen der harten Coverage-Schwelle aus §10.
 
-### 5.4 Simulation core (planned)
+### 5.4 Simulation modules
 
-Geplant ist ein Modulschnitt: `core/` (Zeit, Wirtschaft, Reichweitenmodell, Ereignisse, Beziehungen, Konkurrenz-KI), `content/` (JSON-Pakete mit Schema-Validierung), `ui/` (Bildschirme und Komponenten) und `config/` (Plattformschwellen und Balancing mit Stand-Datum). `core/` hängt weder von Svelte noch vom DOM ab und liegt deshalb im Node-testbaren Bereich. Die fachliche Beschreibung steht im GDD, Kapitel 6 und 9.
+Die Zielstruktur unter `src/lib/` ist angelegt:
+
+- `src/lib/core/` — deterministischer, UI- und DOM-freier Simulationskern (Zeit, Wirtschaft, Reichweitenmodell, Ereignisse, Beziehungen, Konkurrenz-KI). Aktuell als Modulpunkt (`index.ts`) angelegt; die Implementierung startet mit Issue #7. ESLint blockiert dort Imports von Svelte, SvelteKit-Laufzeitmodulen, `ui/`, `state/` sowie Browser-/DOM-APIs.
+- `src/lib/content/` — deklarative JSON-Inhaltspakete mit Schema-Validierung. Aktuell als Modulpunkt (`index.ts`) angelegt; die Implementierung startet mit Issue #9.
+- `src/lib/config/` — versionierte Plattformschwellen (`platforms.json`), Phase-0-Balancing (`balancing.json`), Typen und Laufzeit-Validierung (`schema.ts`, `index.ts`, `schema.spec.ts`) mit Stand-Datum.
+- `src/lib/ui/` — Bildschirme und UI-Komponenten (aktuell `Toast.svelte`).
+
+Die fachliche Beschreibung steht im GDD, Kapitel 6 und 9.
 
 ## 6. Runtime View
 
@@ -100,14 +107,14 @@ Apache-2.0. Jede eigene Datei beginnt mit einer SPDX-Copyright-Zeile gefolgt von
 
 ## 10. Quality Requirements
 
-Jede Änderung besteht lokal und in CI: `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test` (mit Coverage-Schwelle für `src/lib/utils/**`), `pnpm build` und die Playwright-E2E-Suite. Unabhängig davon laufen `pnpm headers:check` und `pnpm docs:check` ohne das `paths-ignore` der CI-Pipeline bei **jeder** Änderung. CodeQL, `pnpm audit`, die Lizenz-Allowlist und eine SBOM laufen bei Abhängigkeitsänderungen und wöchentlich.
+Jede Änderung besteht lokal und in CI: `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test:coverage` (mit ≥ 90 %-Coverage-Schwelle für `src/lib/core/**`, `src/lib/config/**`, `src/lib/content/**` und `src/lib/utils/**`), `pnpm build` und die Playwright-E2E-Suite. Unabhängig davon laufen `pnpm headers:check` und `pnpm docs:check` ohne das `paths-ignore` der CI-Pipeline bei **jeder** Änderung. CodeQL, `pnpm audit`, die Lizenz-Allowlist und eine SBOM laufen bei Abhängigkeitsänderungen und wöchentlich.
 
 Für die Simulation gilt zusätzlich: Headless-Läufe mit festen Seeds prüfen, dass keine Einzelstrategie dominiert.
 
 ## 11. Risks and Technical Debt
 
 - Die PWA-Icons in `static/` sind Platzhalter und müssen vor einem Release ersetzt werden.
-- `src/lib/utils/greeting.ts` und seine Spec sind Beispiele und werden gelöscht, sobald echter Code existiert; die Coverage-Schwelle ist auf dieses Verzeichnis begrenzt und braucht einen echten Bewohner.
+- `src/lib/core/` und `src/lib/content/` sind zunächst leere Modulpunkte (`index.ts`), bis die Implementierung aus Issue #7 bzw. #9 erfolgt.
 - Reale Plattformschwellen ändern sich; die Konfiguration muss ihr Stand-Datum tragen und gepflegt werden.
 - Der Umfang des Spiels ist groß; der MVP beschränkt sich auf die Phasen 0 bis 2.
 - Clientseitig gibt es keinen Ort für Geheimnisse; alles, was ausgeliefert wird, ist öffentlich.

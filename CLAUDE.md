@@ -9,7 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Madfluencer** is a satirical creator-to-media-mogul management simulation (an homage to the cult game Mad TV), built as a **client-only Progressive Web App** (SvelteKit + Svelte 5 + Tailwind 4). The player rises from a one-person channel through a shared influencer house and a TV station to a media empire. There is **no backend** — adapter-static emits a prerendered shell that hydrates and then runs entirely in the browser; saves and content packs stay local.
 
-The repository was created from the author's `pwa_template`; the toolchain, PWA plumbing (installable manifest, offline service worker, opt-in update flow) and CI are inherited from it. The game itself is in the concept phase: the app shell is a placeholder page, and the simulation core described below is planned, not yet implemented.
+The repository was created from the author's `pwa_template`; the toolchain, PWA plumbing (installable manifest, offline service worker, opt-in update flow) and CI are inherited from it. The module structure (`core/`, `content/`, `config/`, `ui/`) and validated platform/balancing config are in place; the app shell is still a placeholder page and the simulation logic and content packs are next.
 
 Project documents (German):
 
@@ -18,21 +18,21 @@ Project documents (German):
 
 ## Commands
 
-| Task                  | Command                                                        |
-| --------------------- | -------------------------------------------------------------- |
-| Dev server            | `pnpm dev`                                                     |
-| Production build      | `pnpm build` → static site in `build/` (adapter-static)        |
-| Preview build         | `pnpm preview`                                                 |
-| Type-check            | `pnpm typecheck` (runs `svelte-kit sync` + `svelte-check`)     |
-| Unit tests (once)     | `pnpm test`                                                    |
-| Unit tests (watch)    | `pnpm test:watch`                                              |
-| Unit tests + coverage | `pnpm test:coverage`                                           |
-| Single test file      | `pnpm exec vitest run src/lib/utils/greeting.spec.ts`          |
-| Single test by name   | `pnpm exec vitest run -t "greets a given name"`                |
-| End-to-end tests      | `pnpm test:e2e` (`vite build`, then Playwright)                |
-| Lint                  | `pnpm lint` (eslint only)                                      |
-| Format                | `pnpm format` / `pnpm format:check`                            |
-| CI gates (no install) | `pnpm headers:check`, `pnpm docs:check`, `pnpm licenses:check` |
+| Task                  | Command                                                           |
+| --------------------- | ----------------------------------------------------------------- |
+| Dev server            | `pnpm dev`                                                        |
+| Production build      | `pnpm build` → static site in `build/` (adapter-static)           |
+| Preview build         | `pnpm preview`                                                    |
+| Type-check            | `pnpm typecheck` (runs `svelte-kit sync` + `svelte-check`)        |
+| Unit tests (once)     | `pnpm test`                                                       |
+| Unit tests (watch)    | `pnpm test:watch`                                                 |
+| Unit tests + coverage | `pnpm test:coverage`                                              |
+| Single test file      | `pnpm exec vitest run src/lib/config/schema.spec.ts`              |
+| Single test by name   | `pnpm exec vitest run -t "accepts the checked-in platforms.json"` |
+| End-to-end tests      | `pnpm test:e2e` (`vite build`, then Playwright)                   |
+| Lint                  | `pnpm lint` (eslint only)                                         |
+| Format                | `pnpm format` / `pnpm format:check`                               |
+| CI gates (no install) | `pnpm headers:check`, `pnpm docs:check`, `pnpm licenses:check`    |
 
 The package manager is **pnpm** (pinned via `packageManager`); `corepack enable` picks up the
 right version. `pnpm install` also installs the Husky hooks.
@@ -45,7 +45,7 @@ only exists there).
 
 ## Architecture
 
-Three areas exist today; a fourth is planned.
+The codebase is organized into the app shell, PWA infrastructure, and the four game modules under `src/lib/` (see `docs/architecture.md` §5).
 
 1. **App shell** — `src/app.html`, `src/routes/+layout.svelte`, `src/routes/+layout.ts`,
    `src/routes/+page.svelte`, `src/routes/layout.css`.
@@ -64,24 +64,21 @@ Three areas exist today; a fourth is planned.
    - `state/update.svelte.ts` — `updateStatus` singleton: detects a waiting worker and flips
      `available`, driving the reload banner in `+layout.svelte`; `reload()` posts `SKIP_WAITING`.
    - `state/toast.svelte.ts` — `toast` singleton: transient success/error/info notifications with
-     auto-dismiss, `persistent`, and `dedupeKey` de-duplication. Rendered by
-     `src/lib/components/ui/Toast.svelte`.
+     auto-dismiss, `persistent`, and `dedupeKey` de-duplication. Rendered by `src/lib/ui/Toast.svelte`.
    - `state/windowChrome.svelte.ts` — `windowChrome` singleton: live Window Controls Overlay state
      (installed Chromium-desktop only) for drawing the app header into the OS titlebar; paired with
      the `.app-header[data-wco='true']` block in `layout.css`. Inert everywhere else.
 
-3. **Example pure logic** — `src/lib/utils/greeting.{ts,spec.ts}`.
-   A trivial pure helper + its Vitest spec, showing the Node-testable pattern: pure, framework-free
-   logic lives in plain `.ts` files (matched by the `server` test project), while anything touching
-   the DOM/browser APIs stays in `.svelte.ts` / components. Delete both once real game code lands in
-   `src/lib/utils/` or the simulation core.
-
-4. **Simulation core (planned, see `docs/architecture.md` §5.4 and `docs/GDD.md`)** — a
-   deterministic, UI-free TypeScript core (`core/`), validated JSON content packs (`content/`),
-   screens (`ui/`) and versioned platform thresholds and balancing values (`config/`). Randomness
-   is seed-based so simulation runs are reproducible in tests. Platforms in the game are fictional;
-   real-world thresholds (monetization, advertising labelling, broadcast licensing) live in
-   `config/` with an as-of date, never hard-coded.
+3. **Game modules under `src/lib/`** (`docs/architecture.md` §5.4 and `docs/GDD.md`):
+   - `core/` — deterministic, UI- and DOM-free simulation core (`index.ts` scaffold; simulation
+     starts in Issue #7). Randomness must be seed-based so runs are reproducible in tests. ESLint
+     forbids Svelte, SvelteKit runtime, `ui/`, `state/`, and browser/DOM globals/APIs here.
+   - `content/` — declarative JSON content packs and schema validation (`index.ts` scaffold;
+     validation starts in Issue #9).
+   - `config/` — versioned fictional platform thresholds (`platforms.json`), Phase 0 balancing
+     (`balancing.json`), types and runtime validators (`schema.ts`, `index.ts`, `schema.spec.ts`)
+     with an `asOf` date, never hard-coded.
+   - `ui/` — screens and UI components (currently `Toast.svelte`).
 
 ### State (Svelte 5 runes singletons)
 
@@ -155,10 +152,13 @@ in non-supporting environments (`browser` from `$app/environment`, plus feature 
   `docs/architecture.md §N`; `pnpm docs:check` verifies that every such reference resolves, so a
   renumbered chapter fails CI rather than rotting silently. Put new architecture content in the
   chapter it belongs to rather than appending it. Gameplay design lives in `docs/GDD.md`.
-- **Coverage gate**: `src/lib/utils/**` must stay ≥ 90 % (statements/branches/functions/lines) —
-  co-locate a `.spec.ts` for every new util. Components and `src/lib/state/**` are excluded from
-  coverage on purpose: the Vitest `server` project is Node-only and never runs them, so they are
-  covered by the Playwright suite in `e2e/` instead.
+- **Coverage gate**: `src/lib/core/**`, `src/lib/config/**`, `src/lib/content/**`, and
+  `src/lib/utils/**` must stay ≥ 90 % (statements/branches/functions/lines) — co-locate a
+  `.spec.ts` for every new pure module. UI (`src/lib/ui/**`, `*.svelte`) and `src/lib/state/**`
+  are excluded from coverage on purpose: the Vitest `server` project is Node-only and never runs
+  them, so they are covered by the Playwright suite in `e2e/` instead.
+- **`core/` boundary**: ESLint forbids Svelte, SvelteKit runtime modules, `ui/`, `state/`, and
+  browser/DOM globals or APIs inside `src/lib/core/**` (`docs/architecture.md` §5.4).
 - **`ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION` on a Dependabot PR = resolver drift, not a stale
   lockfile.** pnpm verifies every lockfile entry against `minimumReleaseAge` (7 days) on **every**
   install, `--frozen-lockfile` included, so all install-dependent jobs go red at once. Dependabot

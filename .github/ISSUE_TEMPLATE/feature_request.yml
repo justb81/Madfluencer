@@ -30,8 +30,8 @@ body:
     attributes:
       label: Constraint check
       description: >
-        This template is deliberately client-only and dependency-light (see §2 of
-        docs/architecture.md). Please confirm your idea is compatible with those constraints.
+        Madfluencer is deliberately client-only and dependency-light (see docs/architecture.md §2).
+        Please confirm your idea is compatible with those constraints.
       options:
         - label: This does not require a backend or a server-side runtime
           required: false
@@ -42,7 +42,10 @@ body:
     attributes:
       label: Scope check
       description: >
-        This repository is the shared starting point for new apps, not an app itself.
+        Madfluencer is an original satirical homage with fictional platforms and data-driven
+        content (see docs/architecture.md §2 and §9).
       options:
-        - label: This belongs in the template rather than in an app built on it
+        - label: Uses only fictional names, brands, platforms and original assets (no Mad TV originals)
+          required: false
+        - label: Keeps game content declarative (JSON data, no executable mod scripts)
           required: false

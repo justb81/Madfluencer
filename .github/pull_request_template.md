@@ -16,7 +16,8 @@
 
 - [ ] `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test` and `pnpm build` pass locally
 - [ ] `pnpm test:e2e` passes (or the change cannot affect it)
-- [ ] Added/updated tests for the change — `src/lib/utils/**` must stay above the coverage threshold
+- [ ] Added/updated tests for the change — pure modules (`src/lib/core/**`, `src/lib/config/**`,
+      `src/lib/content/**`, `src/lib/utils/**`) must stay above the coverage threshold
 - [ ] Updated affected docs — no stale references left behind (README,
       [CLAUDE.md](../CLAUDE.md), [docs/architecture.md](../docs/architecture.md) as applicable)
 - [ ] Source files carry the SPDX copyright + license header (`pnpm headers:check`)
@@ -24,7 +25,7 @@
 ## Constraint impact
 
 <!-- Required. State "none" if not applicable. The constraints below are non-negotiable
-     for this template — see docs/architecture.md §2. -->
+     for Madfluencer — see docs/architecture.md §2. -->
 
 - [ ] No backend or server-side runtime was introduced
 - [ ] No third-party runtime dependency / external CDN / analytics was added

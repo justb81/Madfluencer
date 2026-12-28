@@ -1,22 +1,18 @@
 <!-- SPDX-FileCopyrightText: 2026 Bastian Rang and contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# Contributing to pwa-template
+# Contributing to Madfluencer
 
-Thanks for your interest in improving **pwa-template**! This repository is the
-shared starting point for new client-only Progressive Web Apps: the toolchain,
-the PWA plumbing and the CI/release automation, already wired together.
-Contributions — code, docs, or bug reports — are welcome.
+Thanks for your interest in improving **Madfluencer**! It is a satirical
+creator-to-media-mogul management simulation built as a client-only Progressive
+Web App. Contributions — code, docs, content ideas, or bug reports — are
+welcome.
 
 > **All changes are reviewed by the maintainer.** Every pull request, regardless
 > of size or area, requires a review and approval from
 > [@justb81](https://github.com/justb81) before it can be merged. This is
 > enforced via [`CODEOWNERS`](CODEOWNERS) and branch protection. Please open an
 > issue to discuss anything substantial before investing time in a PR.
-
-Because this is a template, one extra question applies to every change: **does it
-belong in the base every app inherits, or in one app built on it?** App-specific
-features do not belong here.
 
 ## Ways to contribute
 
@@ -64,7 +60,7 @@ Two rules keep it from drifting apart:
   `pnpm docs:check` verifies that every such reference resolves, and runs in CI on
   every change — including docs-only ones, which the main pipeline skips.
 
-[`README.md`](README.md) is the entry point for someone using the template, and
+[`README.md`](README.md) is the project entry point, and
 [`CLAUDE.md`](CLAUDE.md) is the working brief for coding agents. Keep both in
 sync with what the code actually does.
 
@@ -96,10 +92,11 @@ pnpm build
 pnpm test:e2e
 ```
 
-- **Tests** — add or update tests for any behavior change. Pure logic lives in
+- **Tests** — add or update tests for any behavior change. Pure, framework-free
+  logic lives under `src/lib/core/`, `src/lib/config/`, `src/lib/content/`, and
   `src/lib/utils/` and is held to a 90% coverage threshold; co-locate a
-  `.spec.ts` next to every new util. Anything that needs a real browser belongs
-  in `e2e/`.
+  `.spec.ts` next to every new module. Anything that needs a real browser
+  belongs in `e2e/`.
 - **Docs** — update affected docs in the same change. Don't leave stale
   references behind (see the change policy in [`CLAUDE.md`](CLAUDE.md)).
 - **License headers** — source files name both their copyright holder and their
@@ -120,7 +117,7 @@ pnpm test:e2e
 
 ## Project constraints (non-negotiable)
 
-These are what make the template what it is (see
+These are non-negotiable for Madfluencer (see
 [`docs/architecture.md`](docs/architecture.md) §2). PRs that violate them will
 not be merged:
 
