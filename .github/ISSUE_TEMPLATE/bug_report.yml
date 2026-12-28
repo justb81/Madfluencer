@@ -26,8 +26,12 @@ body:
     id: area
     attributes:
       label: Area
-      description: Which part of the template is affected?
+      description: Which part of Madfluencer is affected?
       options:
+        - Simulation core (core/)
+        - Content packs (content/)
+        - Configuration (config/)
+        - UI / screens (ui/)
         - App shell / routing
         - PWA (service worker, manifest, install, update flow)
         - Build / toolchain (Vite, SvelteKit, Tailwind, TypeScript)

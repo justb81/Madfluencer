@@ -74,7 +74,7 @@ Voraussetzung: Node 22+ und pnpm 10+; `.nvmrc` legt die in CI genutzte Version f
 | Abhängigkeitslizenzen | `pnpm licenses:check`                          |
 | Abhängigkeits-Audit   | `pnpm audit`                                   |
 
-Unit-Tests laufen im Vitest-Projekt `server` (Node) und treffen `src/**/*.{test,spec}.{js,ts}`. Jeder Test muss mindestens eine Assertion enthalten. Für `src/lib/utils/**` gilt eine Coverage-Schwelle von 90 %. Browserabhängiges Verhalten deckt Playwright in `e2e/` ab.
+Unit-Tests laufen im Vitest-Projekt `server` (Node) und treffen `src/**/*.{test,spec}.{js,ts}`. Jeder Test muss mindestens eine Assertion enthalten. Für reine Logik unter `src/lib/core/**`, `src/lib/config/**`, `src/lib/content/**` und `src/lib/utils/**` gilt eine Coverage-Schwelle von 90 %. Browserabhängiges Verhalten deckt Playwright in `e2e/` ab.
 
 ## Projektstruktur
 
@@ -87,17 +87,19 @@ src/
     +page.svelte            # Platzhalter-Startseite
     layout.css              # Tailwind + semantische Design-Tokens
   lib/
-    components/ui/Toast.svelte
+    config/                 # Plattformschwellen, Phase-0-Balancing & Schema-Validierung
+    content/                # Modulpunkt für deklarative JSON-Inhaltspakete
+    core/                   # Modulpunkt für den UI-/DOM-freien Simulationskern
     state/                  # Svelte-5-Runes-Singletons
-    utils/                  # reine Logik (Beispiel: greeting)
+    ui/                     # Bildschirme und Komponenten (aktuell Toast.svelte)
 e2e/                        # Playwright-Specs (Smoke + PWA)
 scripts/                    # abhängigkeitsfreie CI-Gates
-docs/                       # GDD und arc42-Architektur
+docs/                       # GDD, Plattformmatrix und arc42-Architektur
 static/                     # Manifest, Platzhalter-Icons, robots.txt
 .github/                    # CI, CodeQL, Security, Release, Pages-Deploy
 ```
 
-Geplant sind die Module `core/` (Simulation), `content/` (Inhaltspakete), `ui/` und `config/` (Plattformschwellen, Balancing). Siehe [`docs/architecture.md`](docs/architecture.md) §5.
+Simulationslogik (`core/`) und Inhaltspakete (`content/`) befinden sich im Aufbau. Siehe [`docs/architecture.md`](docs/architecture.md) §5.
 
 ## Entwicklungsregeln
 

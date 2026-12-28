@@ -33,10 +33,28 @@ export default defineConfig({
       // not by the Node test project, so counting them here would report a floor
       // no unit test can raise.
       include: ['src/lib/**/*.ts'],
-      exclude: ['src/**/*.d.ts', 'src/**/*.svelte', 'src/lib/state/**'],
+      exclude: ['src/**/*.d.ts', 'src/**/*.svelte', 'src/lib/state/**', 'src/lib/ui/**'],
       thresholds: {
-        // Pure logic lives here and must stay well covered — co-locate a
-        // .spec.ts for every new util.
+        // Pure, framework-free logic must stay well covered — co-locate a
+        // .spec.ts for every new module.
+        'src/lib/core/**': {
+          statements: 90,
+          branches: 90,
+          functions: 90,
+          lines: 90,
+        },
+        'src/lib/config/**': {
+          statements: 90,
+          branches: 90,
+          functions: 90,
+          lines: 90,
+        },
+        'src/lib/content/**': {
+          statements: 90,
+          branches: 90,
+          functions: 90,
+          lines: 90,
+        },
         'src/lib/utils/**': {
           statements: 90,
           branches: 90,
