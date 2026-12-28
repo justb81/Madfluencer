@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { describe, expect, it } from 'vitest';
+// eslint-disable @typescript-eslint/no-unused-vars
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { createRng, XorShift128Plus, advanceTime, advanceDay, createInitialTime, Resources, initialResources, consumeEnergy, restoreEnergy, gainMoney, gainTrust, gainBrandReputation, gainTrendKnowledge, applyBurnout, FormatFactor, calculateReach, getFormatFactor, defaultBaseReach, GameTime, type Event, type EventResult, type ResolvedEvent } from './index.js';
 
 describe('XorShift128Plus PRNG', () => {
