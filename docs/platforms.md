@@ -52,7 +52,7 @@ Alle Schwellenwerte liegen ausschließlich versioniert in `src/lib/config/platfo
 
 ## Abgleich mit Konfiguration und Reichweitenmodell
 
-- **Konfiguration (Issue #8):** `src/lib/config/platforms.json` enthält sowohl `version` als auch `asOf` (`2026-12`). Die spätere Schema-Validierung und Balancing-Erweiterung bindet diese Datei direkt an.
+- **Konfiguration (Issue #8):** `src/lib/config/platforms.json` und `src/lib/config/balancing.json` enthalten jeweils `version` und `asOf` (`2026-12`). Schema-Validierung und typisierte Exports liegen in `src/lib/config/schema.ts` bzw. `src/lib/config/index.ts`.
 - **Reichweitenformel (Issue #10):** Der Formatfaktor `formats[format]` geht als eigener Faktor in `R(i, c, p)` ein ([`GDD.md`](GDD.md) §6.2). Ein Wert von `0` schließt das Format auf dieser Plattform aus.
 
 ## Namensprüfung
