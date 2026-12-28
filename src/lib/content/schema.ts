@@ -540,23 +540,21 @@ function validateEvent(value: unknown, path: string, issues: ValidationIssue[]):
         if (
           !('moneyChange' in cons) ||
           typeof cons.moneyChange !== 'number' ||
-          !Number.isFinite(cons.moneyChange) ||
-          cons.moneyChange < 0
+          !Number.isFinite(cons.moneyChange)
         ) {
           issues.push({
             path: `${choicePath}.consequences.moneyChange`,
-            message: 'must be a finite non-negative number',
+            message: 'must be a finite number',
           });
         }
         if (
           !('energyChange' in cons) ||
           typeof cons.energyChange !== 'number' ||
-          !Number.isFinite(cons.energyChange) ||
-          cons.energyChange < 0
+          !Number.isFinite(cons.energyChange)
         ) {
           issues.push({
             path: `${choicePath}.consequences.energyChange`,
-            message: 'must be a finite non-negative number',
+            message: 'must be a finite number',
           });
         }
         if (

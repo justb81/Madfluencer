@@ -2,15 +2,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { describe, expect, it } from 'vitest';
-// eslint-disable @typescript-eslint/no-unused-vars
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+
+import type { FormatFactor } from './index.js';
 import {
   createRng,
-  XorShift128Plus,
   advanceTime,
   advanceDay,
   createInitialTime,
-  Resources,
   initialResources,
   consumeEnergy,
   restoreEnergy,
@@ -19,11 +17,9 @@ import {
   gainBrandReputation,
   gainTrendKnowledge,
   applyBurnout,
-  FormatFactor,
   calculateReach,
   getFormatFactor,
   defaultBaseReach,
-  GameTime,
   type Event,
   type EventResult,
   type ResolvedEvent,
@@ -278,7 +274,14 @@ describe('getFormatFactor', () => {
 
   it('returns 0 when format value is not a number', () => {
     const config = [{ id: 'cliprush', formats: { short: 1, long: 2, live: 3, text: 'bad' } }];
-    const result = getFormatFactor('cliprush', 'text', config);
+    const result = getFormatFactor(
+      'cliprush',
+      'text',
+      config as unknown as readonly {
+        id: string;
+        formats: Record<'text' | 'short' | 'long' | 'live', number>;
+      }[],
+    );
     expect(result).toBe(0);
   });
 });
