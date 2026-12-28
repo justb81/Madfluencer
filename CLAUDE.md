@@ -7,14 +7,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-A **client-only Progressive Web App template** (SvelteKit + Svelte 5 + Tailwind 4). It is the base
-setup for spinning up a new PWA: the toolchain, PWA plumbing (installable manifest, offline service
-worker, opt-in update flow), and CI are already wired together, so a new project starts from a green
-build. There is **no backend** — adapter-static emits a prerendered shell that hydrates and then runs
-entirely in the browser.
+**Madfluencer** is a satirical creator-to-media-mogul management simulation (an homage to the cult game Mad TV), built as a **client-only Progressive Web App** (SvelteKit + Svelte 5 + Tailwind 4). The player rises from a one-person channel through a shared influencer house and a TV station to a media empire. There is **no backend** — adapter-static emits a prerendered shell that hydrates and then runs entirely in the browser; saves and content packs stay local.
 
-When a real app is built on top of this template, extend this file to describe that app's own
-architecture — the sections below document the base the app inherits.
+The repository was created from the author's `pwa_template`; the toolchain, PWA plumbing (installable manifest, offline service worker, opt-in update flow) and CI are inherited from it. The game itself is in the concept phase: the app shell is a placeholder page, and the simulation core described below is planned, not yet implemented.
+
+Project documents (German):
+
+- `docs/GDD.md` — the Game Design Document: pitch, phases, systems, content model, roadmap, risks. Read it before designing or changing gameplay.
+- `docs/architecture.md` — the arc42 architecture, the single source of truth for technical decisions.
 
 ## Commands
 
@@ -45,16 +45,16 @@ only exists there).
 
 ## Architecture
 
-The template is deliberately thin. Three areas:
+Three areas exist today; a fourth is planned.
 
 1. **App shell** — `src/app.html`, `src/routes/+layout.svelte`, `src/routes/+layout.ts`,
    `src/routes/+page.svelte`, `src/routes/layout.css`.
    `+layout.ts` sets `ssr = false` + `prerender = true` (client-only static site). `+layout.svelte`
    registers the service worker in production (and sheds any stale worker in dev), renders the
-   update banner, and mounts the global `<Toast />`. `+page.svelte` is a placeholder starter page —
-   replace it. `layout.css` holds the Tailwind import plus **semantic design tokens** (color / type /
-   radius aliases onto Tailwind's palette, e.g. `bg-accent-strong`, `text-danger`) — retune the
-   palette there for a new app.
+   update banner, and mounts the global `<Toast />`. `+page.svelte` is a placeholder start page —
+   replace it with the game. `layout.css` holds the Tailwind import plus **semantic design
+   tokens** (color / type / radius aliases onto Tailwind's palette, e.g. `bg-accent-strong`,
+   `text-danger`) — retune the palette there.
 
 2. **PWA infrastructure** — `src/service-worker.ts` and `src/lib/state/*.svelte.ts`.
    - `service-worker.ts` — cache-first precache of the app shell (`build` + `files` from
@@ -73,7 +73,15 @@ The template is deliberately thin. Three areas:
 3. **Example pure logic** — `src/lib/utils/greeting.{ts,spec.ts}`.
    A trivial pure helper + its Vitest spec, showing the Node-testable pattern: pure, framework-free
    logic lives in plain `.ts` files (matched by the `server` test project), while anything touching
-   the DOM/browser APIs stays in `.svelte.ts` / components. Delete both once you have real code.
+   the DOM/browser APIs stays in `.svelte.ts` / components. Delete both once real game code lands in
+   `src/lib/utils/` or the simulation core.
+
+4. **Simulation core (planned, see `docs/architecture.md` §5.4 and `docs/GDD.md`)** — a
+   deterministic, UI-free TypeScript core (`core/`), validated JSON content packs (`content/`),
+   screens (`ui/`) and versioned platform thresholds and balancing values (`config/`). Randomness
+   is seed-based so simulation runs are reproducible in tests. Platforms in the game are fictional;
+   real-world thresholds (monetization, advertising labelling, broadcast licensing) live in
+   `config/` with an as-of date, never hard-coded.
 
 ### State (Svelte 5 runes singletons)
 
@@ -93,7 +101,7 @@ in non-supporting environments (`browser` from `$app/environment`, plus feature 
   The manifest link and `theme-color` are in `src/app.html`; assets are `static/manifest.webmanifest`
   and `static/pwa-icon*`.
 - **Installable.** `static/manifest.webmanifest` declares name/icons/display; the icons are
-  **placeholders** — replace the SVG + maskable PNGs (192/512) for a real app.
+  **placeholders** — replace the SVG + maskable PNGs (192/512) with the game's own artwork.
 
 ## CI / release
 
@@ -126,12 +134,10 @@ in non-supporting environments (`browser` from `$app/environment`, plus feature 
   Use the `$lib` alias for `src/lib`.
 - **Nothing touching the DOM may run at module top-level or during SSR/prerender.** Guard with
   `browser` from `$app/environment` and feature-detect optional browser APIs.
-- **Renaming for a new app:** `name` in `package.json`, `package-name` in `release-please-config.json`,
-  `name`/`short_name`/`description` in `static/manifest.webmanifest`, the `theme-color` in
-  `src/app.html` + manifest, the design tokens in `src/routes/layout.css`, and the cache prefix /
-  build-log tag (`pwa-` / `[pwa]`) in `service-worker.ts` / `+layout.svelte`. Also swap the SPDX
-  copyright holder (see below), `NOTICE`, `CODEOWNERS` and the URLs in `SECURITY.md` /
-  `.github/ISSUE_TEMPLATE/config.yml`.
+- **Game content is data, not code.** Formats, clusters, residents, events and relationship arcs
+  are declarative JSON packs validated against a schema; no executable mod scripts. Fictional names
+  only — no real platforms, brands or people, and no names, characters, texts or assets of the
+  original Mad TV.
 - **Commits**: commitlint enforces Conventional Commits with a **lowercase, non-sentence-case
   subject** (`feat(pwa): add offline page`, not `feat: Add offline page`). Husky runs
   `eslint --fix` + `prettier --write` on staged files at commit time; `HUSKY=0` disables both
@@ -148,7 +154,7 @@ in non-supporting environments (`browser` from `$app/environment`, plus feature 
 - **`docs/architecture.md` is the single source of truth** (arc42, twelve chapters). Cite it as
   `docs/architecture.md §N`; `pnpm docs:check` verifies that every such reference resolves, so a
   renumbered chapter fails CI rather than rotting silently. Put new architecture content in the
-  chapter it belongs to rather than appending it.
+  chapter it belongs to rather than appending it. Gameplay design lives in `docs/GDD.md`.
 - **Coverage gate**: `src/lib/utils/**` must stay ≥ 90 % (statements/branches/functions/lines) —
   co-locate a `.spec.ts` for every new util. Components and `src/lib/state/**` are excluded from
   coverage on purpose: the Vitest `server` project is Node-only and never runs them, so they are
