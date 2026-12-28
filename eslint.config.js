@@ -12,6 +12,12 @@ const gitignorePath = path.resolve(import.meta.dirname, '.gitignore');
 
 export default defineConfig(
   includeIgnoreFile(gitignorePath),
+  // Custom rule configurations
+  {
+    rules: {
+      'no-unused-vars': ['error', { argsIgnorePattern: '^rng$', varsIgnorePattern: '^rng$' }],
+    },
+  },
   js.configs.recommended,
   ts.configs.recommended,
   svelte.configs.recommended,
