@@ -110,20 +110,20 @@ Ziel: Grundverständnis, erste Reaktionen, erste Entscheidung für eine Nische.
 
 - Realitätsbezug: Die große Mehrheit der Accounts hat weniger als 10.000 Follower (Instagram 82 %, TikTok 72 %, YouTube 65 % laut Creator-Economy-Report 2026 des Influencer Marketing Factory). 0–3 Zuschauer sind der Normalfall.
 - Aktionen: Kurzvideo, Langvideo, erster Live-Stream, Trend beobachten, Equipment verbessern.
-- Live-Gehen ist ab Beginn möglich. Hürden nach Plattform (fiktive Entsprechungen):
-  - Twitch-Entsprechung: Live ohne Mindestfollower; Affiliate-Entsprechung: 25 Follower, 4 Stunden, 4 verschiedene Tage, durchschnittlich 3 gleichzeitige Zuschauer, alles in 30 Tagen; Zwei-Faktor-Pflicht.
-  - YouTube-Entsprechung: mobiles Live ab 50 Abonnenten, verifizierter Kanal, keine Live-Sperre in 90 Tagen; erste Freischaltung bis 24 Stunden.
-  - TikTok-Entsprechung: ab 18 Jahren und etwa 1.000 Followern (regional unterschiedlich); Geschenke ebenfalls ab 18.
+- Live-Gehen ist im MVP `0.1` über **ClipRush** und **DeepView** als Sekundärformat möglich; **LiveNest** als dedizierte Live-Plattform folgt ab `0.2`. Hürden nach fiktiver Plattform (konfiguriert in `src/lib/config/platforms.json`, Stand `2026-12`, siehe [`platforms.md`](platforms.md)):
+  - **ClipRush** (MVP): Live ab 18 Jahren und 1.000 Followern; Geschenke ebenfalls ab 18.
+  - **DeepView** (MVP): mobiles Live ab 50 Abonnenten, verifizierter Kanal, keine Live-Sperre in 90 Tagen; erste Freischaltung bis 24 Stunden.
+  - **LiveNest** (ab `0.2`): Live ohne Mindestfollower; Affiliate: 25 Follower, 4 Stunden an 4 verschiedenen Tagen, durchschnittlich 3 gleichzeitige Zuschauer in 30 Tagen; Zwei-Faktor-Pflicht.
 - Spielfigur ist erwachsen (z. B. Quereinsteiger, Studienabbrecher), damit Altersgrenzen stimmig sind.
 - Dauer im Spiel: 10–15 Minuten. Frust ist Humor, kein Dauerzustand.
 - Abschluss: Erster stabiler Wochenrhythmus und eine gewählte Nische. Einladung ins Haus als Aufstiegsmoment.
 
 ### 5.2 Phase 1 – Monetarisierung (ca. 1.000 bis 10.000 Follower)
 
-- Meilensteine mit realen Größenordnungen:
-  - Stufe 1 (Video-Plattform): 500 Abonnenten, 3 Uploads in 90 Tagen, 3.000 Stunden Wiedergabezeit oder 3 Mio. Kurzvideo-Aufrufe in 90 Tagen: Mitgliedschaften und Fan-Funding.
-  - Stufe 2: 1.000 Abonnenten und 4.000 Stunden oder 10 Mio. Kurzvideo-Aufrufe in 90 Tagen: Werbeeinnahmen.
-  - Kurzvideo-Plattform-Fonds: 18+, 10.000 Follower, 100.000 Aufrufe in 30 Tagen, Originalvideos von mindestens einer Minute; ein Video verdient erst ab 1.000 qualifizierten Aufrufen. Alte Hits zählen nicht für das 30-Tage-Fenster.
+- Meilensteine mit realen Größenordnungen (konfiguriert in `src/lib/config/platforms.json`, Stand `2026-12`, siehe [`platforms.md`](platforms.md)):
+  - **DeepView** Stufe 1 (`basic`): 500 Abonnenten, 3 Uploads in 90 Tagen, 3.000 Stunden Wiedergabezeit oder 3 Mio. Kurzvideo-Aufrufe in 90 Tagen → Mitgliedschaften und Fan-Funding.
+  - **DeepView** Stufe 2 (`full`): 1.000 Abonnenten und 4.000 Stunden oder 10 Mio. Kurzvideo-Aufrufe in 90 Tagen → Werbeeinnahmen.
+  - **ClipRush** Fonds (`fund`): 18+, 10.000 Follower, 100.000 Aufrufe in 30 Tagen, Originalvideos von mindestens einer Minute; ein Video verdient erst ab 1.000 qualifizierten Aufrufen. Alte Hits zählen nicht für das 30-Tage-Fenster.
 - Gewerbeanmeldung als Spielereignis (Bürokratie-Humor).
 - Entscheidung: Welche Plattform zuerst monetarisieren?
 - Erste Brand-Anfragen. Mechanik: Geld gegen Glaubwürdigkeit.
@@ -197,10 +197,11 @@ MVP-Umfang: etwa 15 Themen-Tags, 5 Formate, 4 Töne, 8 Cluster.
 
 ### 6.2 Reichweitenmodell (Kernformel, vereinfacht)
 
-Für jeden Cluster c und jeden Inhalt i:
+Für jeden Cluster c, jeden Inhalt i und jede Plattform p:
 
 - fit(i,c) = gewichtete Übereinstimmung der Tags von i mit dem Interessenprofil von c (0..1).
-- Erwartete Reichweite R(i,c) = Basisreichweite(Kanal,Plattform) × Größe(c) × fit(i,c) × Trend(i) × Slot(c,Zeit) × Qualität(i) × Sättigung(i) × Zufall(Seed).
+- Erwartete Reichweite R(i,c,p) = Basisreichweite(Kanal,p) × Größe(c) × fit(i,c) × Formatfaktor(p,Format(i)) × Trend(i) × Slot(c,Zeit) × Qualität(i) × Sättigung(i) × Zufall(Seed).
+- **Formatfaktor(p,Format(i))** stammt aus der Feature-Matrix in `src/lib/config/platforms.json` (siehe [`platforms.md`](platforms.md)). Ein Wert von `0` bedeutet, dass die Plattform dieses Format nicht unterstützt.
 - Qualität hängt von Fähigkeiten, Equipment, Energie und Produktionszeit ab.
 - Sättigung steigt bei Wiederholung desselben Formats/Themas; Nischentreue erhöht fit-Schärfe und senkt Streuverlust (Spezialisierungsbonus), Themenwechsel kostet temporär.
 - Zufall ist seed-basiert, damit Läufe reproduzierbar testbar sind.
@@ -237,7 +238,14 @@ Für jeden Cluster c und jeden Inhalt i:
 
 ### 6.7 Plattformen (fiktiv)
 
-Reale Plattformen trennen Formate nicht strikt (z. B. bieten Kurzvideo-, Video- und Livestream-Plattformen jeweils mehrere Formate wie Kurzclips, Langform, Live und Stories/Posts). Deshalb werden Plattformen als **Multi-Format-Feature-Matrix** modelliert: Jede fiktive Plattform unterstützt mehrere Formate und unterscheidet sich durch **USP**, **Algorithmus-Schwerpunkte**, **primäre Zielgruppen-Cluster**, **Monetarisierungsregeln** und **Werbeumfeld**. Jede Plattform besitzt konfigurierbare Algorithmus-Parameter, die sich per Ereignis ändern (Gewinner und Verlierer). Die Detailausarbeitung der Feature-Matrix und der finalen Plattformanzahl im MVP erfolgt separat (GitHub Issue #28).
+Reale Plattformen trennen Formate nicht strikt. Deshalb werden Plattformen als **Multi-Format-Feature-Matrix** modelliert: Jede fiktive Plattform unterstützt mehrere Formate und unterscheidet sich durch **USP**, **Algorithmus-Schwerpunkte**, **Format-Multiplikatoren**, **primäre Zielgruppen-Cluster**, **Monetarisierungsregeln** und **Werbeumfeld**. Jede Plattform besitzt konfigurierbare Algorithmus-Parameter, die sich per Ereignis ändern (Gewinner und Verlierer).
+
+Die vier festgelegten Plattformen (vollständige Matrix, Profile und Schwellen siehe [`platforms.md`](platforms.md) sowie `src/lib/config/platforms.json`):
+
+- **ClipRush** (MVP `0.1`, aktiv): Kernformat Kurzvideo (`1,5`), schneller Viral-Aufstieg, hoher Verfall.
+- **DeepView** (MVP `0.1`, aktiv): Kernformat Langform (`1,4`), Suchrelevanz, lange Wirkung, hohes Werbeumfeld.
+- **LiveNest** (ab `0.2`, `enabled: false`): Kernformat Livestream (`1,5`), Echtzeit-Bindung, direkte Fan-Zahlungen.
+- **Posegram** (nach LiveNest, `enabled: false`): Kernformat Text/Community (`1,3`) plus Bild und Story (`1,0`); kein Kurzvideo, Langform oder Live.
 
 ### 6.8 Haus und Bewohner
 
@@ -299,7 +307,7 @@ Namen, Figuren, Texte und Assets des Originals werden nicht übernommen.
 
 Beispielformate: „Prompt oder Promi?“, „Sieben gegen den Kundenservice“, „Aktenzeichen WLAN“, „Bauer sucht Glasfaser“, „Die Höhle der Coaches“, „Heizung, Habe, Hoffen“.
 
-MVP-Inhalt: 40 Formate/Sendungen, 12 Werbekunden, kleine WG-Basis-Besetzung (Einzug Ende Phase 0; 8 Bewohner als Zielumfang für den Vollausbau), 8 Cluster, 60 Ereignisse, 1 erste 3-stufige Romanze, fiktive Multi-Format-Plattformen (Anzahl & Feature-Matrix in Ausarbeitung, Issue #28). (Umfangsvorschlag, kein Erfahrungswert.)
+MVP-Inhalt: 40 Formate/Sendungen, 12 Werbekunden, kleine WG-Basis-Besetzung (Einzug Ende Phase 0; 8 Bewohner als Zielumfang für den Vollausbau), 8 Cluster, 60 Ereignisse, 1 erste 3-stufige Romanze, **2 aktive fiktive Multi-Format-Plattformen** (**ClipRush**, **DeepView**; **LiveNest** ab `0.2` und **Posegram** danach sind bereits in `src/lib/config/platforms.json` angelegt, siehe [`platforms.md`](platforms.md)). (Umfangsvorschlag, kein Erfahrungswert.)
 
 ## 9. Technische Architektur
 
@@ -357,13 +365,25 @@ Die technische Umsetzung ist in [`architecture.md`](architecture.md) beschrieben
   "activity": { "mo-fr": [0,0,0.2,0.8], "sa-so": [0.1,0.5,0.7,0.9] }
 }
 
-// Plattformschwelle (konfigurierbar)
+// Plattformkonfiguration (Auszug aus src/lib/config/platforms.json)
 {
-  "platform": "VideoPlattform",
+  "version": "1.0.0",
   "asOf": "2026-12",
-  "tiers": [
-    {"id":"basic","subs":500,"watchHours":3000,"uploads90d":3,"shortViews90d":3000000},
-    {"id":"full","subs":1000,"watchHours":4000,"shortViews90d":10000000}
+  "platforms": [
+    {
+      "id": "deepview",
+      "name": "DeepView",
+      "enabled": true,
+      "formats": { "short": 0.7, "long": 1.4, "live": 0.9, "text": 0.5 },
+      "algorithm": { "watchTimeWeight": 0.6, "searchRelevanceWeight": 0.4, "decayHalfLifeDays": 30 },
+      "audience": ["adults25to44", "searchIntent"],
+      "brandSafety": "high",
+      "tiers": [
+        { "id": "live", "subs": 50, "verified": true, "noLiveBan90d": true, "firstActivationHours": 24 },
+        { "id": "basic", "subs": 500, "uploads90d": 3, "watchHours": 3000, "shortViews90d": 3000000 },
+        { "id": "full", "subs": 1000, "watchHours": 4000, "shortViews90d": 10000000 }
+      ]
+    }
   ]
 }
 
@@ -411,21 +431,21 @@ Zunächst nur deklarative JSON-Pakete (Formate, Cluster, Ereignisse, Bewohner, T
 
 - Eigenes Branding, fiktive Plattformen, keine realen Personen, Marken oder Logos.
 - Mad-TV-Rechte: Struktur und Tonfall als Hommage, keine Übernahme von Assets, Namen oder Texten. TVTower-Lizenzbedingungen beachten; Code nicht übernehmen.
-- Namensrecherche für „Madfluencer“ wurde durch den Maintainer durchgeführt; Dokumentation der Abgrenzung, Disclaimer und Altershinweis folgen vor Veröffentlichung (Issue #5).
+- Namensprüfung für „Madfluencer“ sowie für die vier Plattformnamen **ClipRush, DeepView, LiveNest und Posegram** wurde durch den Maintainer grob durchgeführt (Dezember 2026). Eine amtliche Markenrecherche (DPMA/EUIPO/TMview) ist damit nicht ersetzt, wurde aber für das Projekt als ausreichend bewertet. Dokumentation der Abgrenzung, Disclaimer und Altershinweis folgen vor Veröffentlichung (Issue #5).
 - Reale Rechtsregeln erscheinen als Spielvereinfachung ohne Rechtsberatung.
 - Satire gegenüber Gruppen sorgfältig prüfen; Beziehungsdrama ohne explizite Inhalte; Warnhinweis Alter 16+.
 - Datenschutz: nur lokale Daten, keine Konten.
 
 ## 14. Roadmap
 
-| Version      | Inhalt                                                                                                                                                                                                  |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0.0 Prototyp | Simulationskern, Phase 0 (tageweise), ein Cluster-Set, Reichweitenformel, Tests                                                                                                                         |
-| 0.1 MVP      | Phasen 0–2 (hybrid: Phase 0–1 Tag, ab Phase 2 Woche), Live, Monetarisierung, Werbekennzeichnung, WG-Basis (Einzug Ende Phase 0, Aufzug-Menü), erste 3-stufige Romanze, 8 Cluster, 40 Formate, Speichern |
-| 0.2          | WG-Haus-Vollausbau (8–12 Bewohner, alle Etagen, Personal), Kooperationen, Reactions, voller Romanze-Ausbau (Ink), optionale Pixelgrafik-Hausansicht, Mod-Import                                         |
-| 0.3          | Sender-Modus mit Sendeplan, Werbeblöcke, Rundfunkmeilenstein, Konkurrenz-KI                                                                                                                             |
-| 0.4          | Mogul-Phase, Übernahmen, Sabotage, Epiloge                                                                                                                                                              |
-| 1.0          | Politur, Lokalisierung (DE/EN), Barrierefreiheit, Pixel-Art/Audio, Content-Pakete, Android-Wrapper                                                                                                      |
+| Version      | Inhalt                                                                                                                                                                                                                                           |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 0.0 Prototyp | Simulationskern, Phase 0 (tageweise), ein Cluster-Set, Reichweitenformel inkl. Formatfaktor, Tests                                                                                                                                               |
+| 0.1 MVP      | Phasen 0–2 (hybrid: Phase 0–1 Tag, ab Phase 2 Woche), ClipRush & DeepView (Live als Sekundärformat), Monetarisierung, Werbekennzeichnung, WG-Basis (Einzug Ende Phase 0, Aufzug-Menü), erste 3-stufige Romanze, 8 Cluster, 40 Formate, Speichern |
+| 0.2          | LiveNest (dediziertes Live-Streaming), WG-Haus-Vollausbau (8–12 Bewohner, alle Etagen, Personal), Kooperationen, Reactions, voller Romanze-Ausbau (Ink), optionale Pixelgrafik-Hausansicht, Mod-Import                                           |
+| 0.3          | Posegram (Bild/Stories/Community, falls nicht früher), Sender-Modus mit Sendeplan, Werbeblöcke, Rundfunkmeilenstein, Konkurrenz-KI                                                                                                               |
+| 0.4          | Mogul-Phase, Übernahmen, Sabotage, Epiloge                                                                                                                                                                                                       |
+| 1.0          | Politur, Lokalisierung (DE/EN), Barrierefreiheit, Pixel-Art/Audio, Content-Pakete, Android-Wrapper                                                                                                                                               |
 
 MVP-Erfolgsfrage: Will der Spieler nach der Auswertung sofort die nächste Woche besser planen?
 
@@ -445,21 +465,20 @@ MVP-Erfolgsfrage: Will der Spieler nach der Auswertung sofort die nächste Woche
 
 ### 16.1 Festgelegte Grundsatzentscheidungen (Stand: 28.12.2026, Issue #4)
 
-| Thema              | Entscheidung                                                                                                      |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| Lizenz             | **Apache-2.0** für Quellcode beibehalten; Assets und Inhaltspakete getrennt (z. B. CC-BY-4.0 / CC0).              |
-| Hauptname          | **„Madfluencer“** ist final (Markenrecherche durch den Maintainer durchgeführt).                                  |
-| Sprachstrategie    | **Deutsch zuerst**, i18n-Struktur (Textschlüssel) von Anfang an vorbereitet; Englisch ab Version `1.0`.           |
-| Rundenstruktur     | **Hybrid:** Phase 0–1 tageweise zum Einstieg, ab Phase 2 wöchentlicher Planer (7 Tage + Ereignis-Eingriffe).      |
-| Einzug ins WG-Haus | **Ende von Phase 0** (MVP `0.1` mit Haus-Basis; Vollausbau in `0.2`).                                             |
-| Hausansicht im MVP | **Aufzug-/Menü-Navigation** (schnell, barrierefrei, mobile-first); Pixelgrafik-Querschnitt ab `0.2` / `1.0`.      |
-| Plattformmodell    | **Multi-Format-Feature-Matrix** statt 1:1-Format-Schubladen (USP, Algorithmus, Zielgruppen, Regeln, Werbeumfeld). |
-| Romanze            | **Erste 3-stufige Romanze bereits im MVP (`0.1`)**; voller Ausbau (5 Stufen, Ink) in `0.2`.                       |
+| Thema              | Entscheidung                                                                                                                                                                                          |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Lizenz             | **Apache-2.0** für Quellcode beibehalten; Assets und Inhaltspakete getrennt (z. B. CC-BY-4.0 / CC0).                                                                                                  |
+| Hauptname          | **„Madfluencer“** ist final (Markenrecherche durch den Maintainer durchgeführt).                                                                                                                      |
+| Sprachstrategie    | **Deutsch zuerst**, i18n-Struktur (Textschlüssel) von Anfang an vorbereitet; Englisch ab Version `1.0`.                                                                                               |
+| Rundenstruktur     | **Hybrid:** Phase 0–1 tageweise zum Einstieg, ab Phase 2 wöchentlicher Planer (7 Tage + Ereignis-Eingriffe).                                                                                          |
+| Einzug ins WG-Haus | **Ende von Phase 0** (MVP `0.1` mit Haus-Basis; Vollausbau in `0.2`).                                                                                                                                 |
+| Hausansicht im MVP | **Aufzug-/Menü-Navigation** (schnell, barrierefrei, mobile-first); Pixelgrafik-Querschnitt ab `0.2` / `1.0`.                                                                                          |
+| Plattformmodell    | **Multi-Format-Feature-Matrix** mit 4 fiktiven Plattformen (**ClipRush**, **DeepView**, **LiveNest**, **Posegram**; MVP `0.1`: ClipRush & DeepView aktiv). Details in [`platforms.md`](platforms.md). |
+| Romanze            | **Erste 3-stufige Romanze bereits im MVP (`0.1`)**; voller Ausbau (5 Stufen, Ink) in `0.2`.                                                                                                           |
 
 ### 16.2 Noch offen
 
 1. **Finaler satirischer Untertitel** (vorerst „Madfluencer“ ohne Untertitel; Klärung im Rahmen von Branding/UI, Issue #21).
-2. **Detailausarbeitung der Multi-Format-Plattformmatrix** inkl. Anzahl fiktiver Plattformen im MVP (Issue #28).
 
 ## 17. Quellen (Recherchegrundlage)
 
