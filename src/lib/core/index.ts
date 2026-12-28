@@ -76,7 +76,8 @@ export type GameTime = {
  */
 export function advanceTime(time: GameTime): GameTime {
   const slotsPerDay = 4;
-  let { week, day, slot, phase } = time;
+  let { week, day, slot } = time;
+  const phase = time.phase;
 
   slot += 1;
   if (slot >= slotsPerDay) {
