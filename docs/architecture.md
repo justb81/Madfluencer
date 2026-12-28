@@ -112,12 +112,12 @@ Für die Simulation gilt zusätzlich: Headless-Läufe mit festen Seeds prüfen, 
 
 ## 12. Glossary
 
-| Term      | Meaning                                                                                       |
-| --------- | --------------------------------------------------------------------------------------------- |
-| App shell | Das vorgerenderte HTML/CSS/JS-Gerüst, das für den Offline-Start gecacht wird.                 |
-| BASE_PATH | Build-Zeit-Unterpfad, den der Deploy-Workflow für GitHub-Pages-Projektseiten setzt.            |
-| Cluster   | Zielgruppen-Segment mit Interessen, Größe, Loyalität und Werbetoleranz (GDD, Kapitel 6.1).      |
-| Cooldown  | Mindestalter einer veröffentlichten Abhängigkeitsversion vor der Übernahme (§8.3).             |
-| Inhaltspaket | Versioniertes JSON-Paket mit Formaten, Clustern, Bewohnern und Ereignissen.                |
-| SPDX      | Maschinenlesbare Lizenz-/Copyright-Metadaten im Dateikopf (§8.4).                              |
-| WCO       | Window Controls Overlay: installierter Desktop-Modus, der die App in die Titelleiste zeichnet. |
+| Term         | Meaning                                                                                        |
+| ------------ | ---------------------------------------------------------------------------------------------- |
+| App shell    | Das vorgerenderte HTML/CSS/JS-Gerüst, das für den Offline-Start gecacht wird.                  |
+| BASE_PATH    | Build-Zeit-Unterpfad, den der Deploy-Workflow für GitHub-Pages-Projektseiten setzt.            |
+| Cluster      | Zielgruppen-Segment mit Interessen, Größe, Loyalität und Werbetoleranz (GDD, Kapitel 6.1).     |
+| Cooldown     | Mindestalter einer veröffentlichten Abhängigkeitsversion vor der Übernahme (§8.3).             |
+| Inhaltspaket | Versioniertes JSON-Paket mit Formaten, Clustern, Bewohnern und Ereignissen.                    |
+| SPDX         | Maschinenlesbare Lizenz-/Copyright-Metadaten im Dateikopf (§8.4).                              |
+| WCO          | Window Controls Overlay: installierter Desktop-Modus, der die App in die Titelleiste zeichnet. |
