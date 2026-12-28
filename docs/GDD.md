@@ -3,7 +3,7 @@
 
 # Madfluencer – Game Design Document
 
-Version 0.1 (Entwurf) · Stand: 27.12.2026 · Arbeitstitel: Madfluencer – vom Kanal zum Konzern
+Version 0.2 (Entwurf) · Stand: 28.12.2026 · Titel: Madfluencer (Untertitel offen)
 
 ## 1. Überblick
 
@@ -19,8 +19,8 @@ Moderne Interpretation des Mad-TV-Spielprinzips (Programmplanung, Werbung, Nachr
 
 - Genre: Wirtschafts-/Management-Simulation mit Story-Elementen, rundenbasiert (Tages- und Wochenzyklus).
 - Plattform: PWA (Android Chrome, Desktop-Browser), offlinefähig. Optional später Android-Wrapper (TWA/Capacitor).
-- Sprache: Deutsch zuerst, Lokalisierung von Anfang an vorgesehen (Deutsch, Englisch).
-- Lizenz: Quellcode Open Source auf GitHub (derzeit Apache-2.0 aus dem Template; endgültige Entscheidung offen). Grafik, Musik und Inhaltspakete mit eigener, ausgewiesener Lizenz.
+- Sprache: Deutsch zuerst, i18n-Struktur (Textschlüssel) von Anfang an vorgesehen; Englisch ab Version 1.0.
+- Lizenz: Quellcode Open Source unter **Apache-2.0**. Grafik, Musik und Inhaltspakete getrennt mit eigener, ausgewiesener Lizenz (z. B. CC-BY-4.0 / CC0).
 - Spieldauer: Kampagne mit 3 Akten, ein Durchlauf der MVP-Version 60–90 Minuten (Planungsannahme).
 - Zielgruppe: Spieler von Tycoon-/Management-Spielen, Fans der Mad-TV-Ära, Menschen, die Creator-Kultur satirisch erleben wollen. Alter 16+ (Satire, Beziehungsdrama).
 - Monetarisierung: keine Pflicht. Optional freiwillige Unterstützung (Spenden), keine Werbung, keine Zeitbarrieren.
@@ -46,18 +46,18 @@ Moderne Interpretation des Mad-TV-Spielprinzips (Programmplanung, Werbung, Nachr
 
 ### 3.1 Vergleichsprojekte (Stand der Recherche Dezember 2026)
 
-| Titel                 | Abgedeckt                                   | Lücke gegenüber Madfluencer                                    |
-| --------------------- | ------------------------------------------- | -------------------------------------------------------------- |
-| TVTower               | Mad-TV-Nachbau (BlitzMax/Lua), GitHub       | Desktop, Nachbau, Lizenz schränkt kommerzielle Nutzung ein     |
-| ModTV                 | Aktualisierung des Original-Mad-TV          | Benötigt das Original, Windows                                 |
-| Mad TV Online         | Browser-Nachbau                             | 1:1-Nachbau, kein Open-Source-Nachweis                         |
-| Fernseh Tycoon        | Browser-Senderspiel                         | Kein Creator-Aufstieg, kein GitHub-Nachweis                    |
-| Mad Television Tycoon | Moderner Sender-Tycoon (Steam, 2026)        | Kein Creator-/Haus-Konzept, kommerziell                        |
-| Youtubers Life        | Einzelner Creator, Kanalmanagement          | Kein Aufstieg zum Sender, kommerziell                          |
-| Influencer Simulator 25 | Clicker/Idle-Mechaniken                   | Wenig Planung und Story                                        |
-| Viral Creator Tycoon  | Videoproduktion in Phasen, Personal         | Kein Sender-/Hausfokus                                         |
-| TubeStar              | Open Source (MIT), YouTube-Simulator        | Desktop (WPF), alt, kleiner Umfang                             |
-| TV Studio Story       | Android, Sendungsproduktion                 | Kommerziell, kein Creator-Aufstieg                             |
+| Titel                   | Abgedeckt                             | Lücke gegenüber Madfluencer                                |
+| ----------------------- | ------------------------------------- | ---------------------------------------------------------- |
+| TVTower                 | Mad-TV-Nachbau (BlitzMax/Lua), GitHub | Desktop, Nachbau, Lizenz schränkt kommerzielle Nutzung ein |
+| ModTV                   | Aktualisierung des Original-Mad-TV    | Benötigt das Original, Windows                             |
+| Mad TV Online           | Browser-Nachbau                       | 1:1-Nachbau, kein Open-Source-Nachweis                     |
+| Fernseh Tycoon          | Browser-Senderspiel                   | Kein Creator-Aufstieg, kein GitHub-Nachweis                |
+| Mad Television Tycoon   | Moderner Sender-Tycoon (Steam, 2026)  | Kein Creator-/Haus-Konzept, kommerziell                    |
+| Youtubers Life          | Einzelner Creator, Kanalmanagement    | Kein Aufstieg zum Sender, kommerziell                      |
+| Influencer Simulator 25 | Clicker/Idle-Mechaniken               | Wenig Planung und Story                                    |
+| Viral Creator Tycoon    | Videoproduktion in Phasen, Personal   | Kein Sender-/Hausfokus                                     |
+| TubeStar                | Open Source (MIT), YouTube-Simulator  | Desktop (WPF), alt, kleiner Umfang                         |
+| TV Studio Story         | Android, Sendungsproduktion           | Kommerziell, kein Creator-Aufstieg                         |
 
 Ein quelloffenes Android-/Web-Spiel mit dem Bogen Creator → Haus → Sender → Mogul wurde nicht gefunden. Die Recherche war nicht erschöpfend (kleine itch.io-Prototypen können fehlen).
 
@@ -74,7 +74,7 @@ Kompakter, satirischer, offlinefähiger Sender-/Creator-Manager als PWA mit offe
 ### 4.1 Zeitstruktur
 
 - Ein Spieltag hat 4 Zeitfenster: Morgen, Tag, Abend, Nacht.
-- Eine Woche hat 7 Tage. Der Spieler plant die Woche im Voraus, danach läuft die Simulation Tag für Tag mit Eingriffsmöglichkeiten bei Ereignissen.
+- **Hybrid-Rundenstruktur:** In den Phasen 0 und 1 wird zum Einstieg **tageweise** geplant (4 Slots pro Runde). Ab Phase 2 wechselt das Spiel in den **wöchentlichen Planer** (7 Tage vorausplanen; danach läuft die Simulation Tag für Tag mit Eingriffsmöglichkeiten bei Ereignissen).
 - Ein Durchlauf der Planungs-/Simulationsschleife dauert etwa 3–5 Minuten.
 
 ### 4.2 Zentrale Spielschleife
@@ -89,16 +89,16 @@ Kompakter, satirischer, offlinefähiger Sender-/Creator-Manager als PWA mit offe
 
 ### 4.3 Ressourcen
 
-| Ressource              | Bedeutung                                                                                  |
-| ---------------------- | ------------------------------------------------------------------------------------------ |
-| Geld                   | Einnahmen aus Plattformen, Deals, Shop; Ausgaben für Equipment, Miete, Gehälter, Produktion |
-| Energie                | Begrenzt Aktionen pro Woche; Dauerstress führt zu Burnout                                  |
-| Reichweite             | Follower/Abos je Plattform und Zielgruppen-Cluster                                         |
-| Vertrauen              | Glaubwürdigkeit beim Publikum; sinkt durch Schleichwerbung, Skandale                       |
-| Ruf (Marken)           | Zuverlässigkeit gegenüber Werbekunden                                                      |
-| Hausstimmung           | Zufriedenheit und Zusammenhalt der Bewohner                                                |
-| Trendwissen            | Wird durch Beobachtung gewonnen; verbessert Trendtreffer                                   |
-| Aufmerksamkeit (Zeit)  | Wochenbudget an Slots                                                                      |
+| Ressource             | Bedeutung                                                                                   |
+| --------------------- | ------------------------------------------------------------------------------------------- |
+| Geld                  | Einnahmen aus Plattformen, Deals, Shop; Ausgaben für Equipment, Miete, Gehälter, Produktion |
+| Energie               | Begrenzt Aktionen pro Woche; Dauerstress führt zu Burnout                                   |
+| Reichweite            | Follower/Abos je Plattform und Zielgruppen-Cluster                                          |
+| Vertrauen             | Glaubwürdigkeit beim Publikum; sinkt durch Schleichwerbung, Skandale                        |
+| Ruf (Marken)          | Zuverlässigkeit gegenüber Werbekunden                                                       |
+| Hausstimmung          | Zufriedenheit und Zusammenhalt der Bewohner                                                 |
+| Trendwissen           | Wird durch Beobachtung gewonnen; verbessert Trendtreffer                                    |
+| Aufmerksamkeit (Zeit) | Wochenbudget an Slots                                                                       |
 
 ## 5. Spielphasen (Akte)
 
@@ -133,7 +133,7 @@ Ziel: Grundverständnis, erste Reaktionen, erste Entscheidung für eine Nische.
 - Agenturen, Affiliate-Verkauf, Shop-Funktionen.
 - Werbekennzeichnung als Regelsystem: Werbung muss klar erkennbar sein. Saubere Kennzeichnung (weniger Wirkung, kein Risiko) gegen Schleichwerbung (mehr Wirkung, Abmahn- und Vertrauensrisiko).
 - Zweite Währung Glaubwürdigkeit; Plattformregeländerungen als Zufallsereignisse.
-- Einzug ins WG-Haus (Beginn von Phase 2 oder Ende von Phase 1, per Szenario wählbar).
+- Das WG-Haus ist bereits aktiv (Einzug erfolgt am Ende von Phase 0 als Aufzug-/Menü-Navigation; der volle Ausbau folgt in Phase 3 / Version 0.2).
 
 ### 5.4 Phase 3 – Haus und Netzwerk (Creator-Firma)
 
@@ -158,14 +158,14 @@ Ziel: Grundverständnis, erste Reaktionen, erste Entscheidung für eine Nische.
 
 ### 5.7 Zeitplanung (Planungsannahmen)
 
-| Phase               | Dauer im Spiel | Version              |
-| ------------------- | -------------- | -------------------- |
-| 0 Garage            | 10–15 Min.     | MVP                  |
-| 1 Monetarisierung   | 20–30 Min.     | MVP                  |
-| 2 Marken und Regeln | ca. 30 Min.    | MVP (abgespeckt)     |
-| 3 Haus und Netzwerk | 30–45 Min.     | 0.2                  |
-| 4 Sender            | 45–60 Min.     | 0.3                  |
-| 5 Mogul             | offen          | 1.0                  |
+| Phase               | Dauer im Spiel | Version          |
+| ------------------- | -------------- | ---------------- |
+| 0 Garage            | 10–15 Min.     | MVP              |
+| 1 Monetarisierung   | 20–30 Min.     | MVP              |
+| 2 Marken und Regeln | ca. 30 Min.    | MVP (abgespeckt) |
+| 3 Haus und Netzwerk | 30–45 Min.     | 0.2              |
+| 4 Sender            | 45–60 Min.     | 0.3              |
+| 5 Mogul             | offen          | 1.0              |
 
 ## 6. Spielsysteme
 
@@ -175,14 +175,14 @@ Plattform-Feeds sortieren nach Interessen, nicht nach TV-Genres. Konsequent bei 
 
 Inhalts-Tags je Achse:
 
-| Achse        | Beispiele                                                                                    |
-| ------------ | -------------------------------------------------------------------------------------------- |
+| Achse        | Beispiele                                                                                   |
+| ------------ | ------------------------------------------------------------------------------------------- |
 | Thema        | True Crime, Retro-Gaming, Meal Prep, Heimwerken, Bürokratie, Brettspiele, Fantasy-Literatur |
-| Format       | Reaction, Tutorial, Challenge, Podcast, Livestream, Essay, Kurzclip                          |
+| Format       | Reaction, Tutorial, Challenge, Podcast, Livestream, Essay, Kurzclip                         |
 | Ton          | gemütlich, sarkastisch, investigativ, chaotisch, wissenschaftlich                           |
-| Tiefe        | Einsteiger, Fortgeschrittene, Hardcore                                                       |
-| Aktualität   | Evergreen, Trend, Tagesereignis                                                              |
-| Sensibilität | werbefreundlich, polarisierend, grenzwertig                                                  |
+| Tiefe        | Einsteiger, Fortgeschrittene, Hardcore                                                      |
+| Aktualität   | Evergreen, Trend, Tagesereignis                                                             |
+| Sensibilität | werbefreundlich, polarisierend, grenzwertig                                                 |
 
 Zielgruppen-Cluster (MVP: 8, Ziel: 20–40):
 
@@ -237,7 +237,7 @@ Für jeden Cluster c und jeden Inhalt i:
 
 ### 6.7 Plattformen (fiktiv)
 
-Fiktive Namen mit realen Mechanikvorbildern: Kurzvideo (schnelle Reichweite, Fonds mit Schwellen), Videoplattform (Langformat, Partnerprogramm), Livestream-Plattform (Echtzeit, Abos, Geschenke), Soziales Netzwerk (Marken, Affiliate). Jede hat Algorithmus-Parameter, die sich per Ereignis ändern (Gewinner und Verlierer).
+Reale Plattformen trennen Formate nicht strikt (z. B. bieten Kurzvideo-, Video- und Livestream-Plattformen jeweils mehrere Formate wie Kurzclips, Langform, Live und Stories/Posts). Deshalb werden Plattformen als **Multi-Format-Feature-Matrix** modelliert: Jede fiktive Plattform unterstützt mehrere Formate und unterscheidet sich durch **USP**, **Algorithmus-Schwerpunkte**, **primäre Zielgruppen-Cluster**, **Monetarisierungsregeln** und **Werbeumfeld**. Jede Plattform besitzt konfigurierbare Algorithmus-Parameter, die sich per Ereignis ändern (Gewinner und Verlierer). Die Detailausarbeitung der Feature-Matrix und der finalen Plattformanzahl im MVP erfolgt separat (GitHub Issue #28).
 
 ### 6.8 Haus und Bewohner
 
@@ -246,6 +246,7 @@ Fiktive Namen mit realen Mechanikvorbildern: Kurzvideo (schnelle Reichweite, Fon
 - Konfliktquellen: Einnahmenverteilung, Studio-Zeiten, Lärm, Beziehungen, Credits, Schäden am Haus. Reale Content-Häuser sind oft an solchen Konflikten zerbrochen.
 - Haus-Regeln als Entscheidung: Einnahmenmodell (Gleichteilung, Leistung, Miete), Hausordnung.
 - Das Hochhaus-Menü bleibt als Aufzug-Navigation (Hommage). Etagen werden pro Phase freigeschaltet.
+- **Umsetzung nach Version:** Einzug bereits am Ende von Phase 0 im MVP (`0.1`) als barrierefreie, mobile-first **Aufzug-/Menü-Navigation** mit kleiner Basis-Besetzung. Der Vollausbau (8–12 Bewohner, alle Etagen, Personal, tiefe Kooperationen/Reactions) erfolgt in Version `0.2` (Phase 3); eine optionale Pixelgrafik-Querschnittsansicht ab `0.2`/`1.0`.
 
 ### 6.9 Romanze und Beziehungen
 
@@ -257,7 +258,7 @@ Beziehungsstufen: Kennenlernen → Flirt und Gerüchte → Paar → Krise → Tr
 - Echtzeit-Dokumentation kann Echtheit beeinträchtigen; Dates ohne Einverständnis als Content sind ein Konflikt- und Vertrauensereignis.
 - Vielfalt: offene Besetzung; keine explizite Darstellung.
 - Umsetzung als Ink-Ereignisketten mit Bedingungen (Nähe, Zeit, Konkurrenz, Kooperationen).
-- MVP: eine Romanze mit drei Stufen.
+- MVP (`0.1`): eine erste kleine Romanze mit drei Stufen (passend zum frühen Einzug Ende Phase 0). Voller Ausbau (alle fünf Stufen, Ink-Ereignisketten, weitere Bewohner-Beziehungen) in Version `0.2`.
 
 ### 6.10 Ereignissystem
 
@@ -282,15 +283,15 @@ Fähigkeiten: Schnitt, Moderation, Recherche, Humor, Technik, Verhandlung, Führ
 
 ## 7. Hommage-Katalog
 
-| Element im Original                 | Umsetzung in Madfluencer                                      |
-| ----------------------------------- | ------------------------------------------------------------- |
-| Hochhaus mit Aufzug und Etagen      | WG-Haus mit Aufzug, Etagen freischaltbar                      |
-| Sendeplan und Genre/Zeit-Matrix     | Cluster × Format × Uhrzeit                                    |
-| Werbeverträge mit Mindestquoten     | Brand-Deals mit Reichweiten- und Kennzeichnungsregeln         |
-| Nachrichten mit Skandalen           | Nachrichtenfeed mit fiktiven Plattform- und Promi-Ereignissen |
-| Rivalen und Sabotage                | Rivalen-Netzwerke, Gerüchte, Abwerbung                        |
-| Skurrile Charaktere                 | Bewohner und Running-Gag-Figur (Plattform-Partnermanagerin o. Ä.) |
-| Pixelästhetik der 90er              | Eigenständiger Pixel-/Retro-Stil                              |
+| Element im Original             | Umsetzung in Madfluencer                                          |
+| ------------------------------- | ----------------------------------------------------------------- |
+| Hochhaus mit Aufzug und Etagen  | WG-Haus mit Aufzug, Etagen freischaltbar                          |
+| Sendeplan und Genre/Zeit-Matrix | Cluster × Format × Uhrzeit                                        |
+| Werbeverträge mit Mindestquoten | Brand-Deals mit Reichweiten- und Kennzeichnungsregeln             |
+| Nachrichten mit Skandalen       | Nachrichtenfeed mit fiktiven Plattform- und Promi-Ereignissen     |
+| Rivalen und Sabotage            | Rivalen-Netzwerke, Gerüchte, Abwerbung                            |
+| Skurrile Charaktere             | Bewohner und Running-Gag-Figur (Plattform-Partnermanagerin o. Ä.) |
+| Pixelästhetik der 90er          | Eigenständiger Pixel-/Retro-Stil                                  |
 
 Namen, Figuren, Texte und Assets des Originals werden nicht übernommen.
 
@@ -298,7 +299,7 @@ Namen, Figuren, Texte und Assets des Originals werden nicht übernommen.
 
 Beispielformate: „Prompt oder Promi?“, „Sieben gegen den Kundenservice“, „Aktenzeichen WLAN“, „Bauer sucht Glasfaser“, „Die Höhle der Coaches“, „Heizung, Habe, Hoffen“.
 
-MVP-Inhalt: 40 Formate/Sendungen, 12 Werbekunden, 8 Bewohner, 8 Cluster, 60 Ereignisse, 1 Romanze, 3 fiktive Plattformen. (Umfangsvorschlag, kein Erfahrungswert.)
+MVP-Inhalt: 40 Formate/Sendungen, 12 Werbekunden, kleine WG-Basis-Besetzung (Einzug Ende Phase 0; 8 Bewohner als Zielumfang für den Vollausbau), 8 Cluster, 60 Ereignisse, 1 erste 3-stufige Romanze, fiktive Multi-Format-Plattformen (Anzahl & Feature-Matrix in Ausarbeitung, Issue #28). (Umfangsvorschlag, kein Erfahrungswert.)
 
 ## 9. Technische Architektur
 
@@ -313,17 +314,17 @@ Die technische Umsetzung ist in [`architecture.md`](architecture.md) beschrieben
 
 ### 9.2 Stack
 
-| Bereich    | Festlegung                                                                  |
-| ---------- | --------------------------------------------------------------------------- |
-| Sprache    | TypeScript                                                                  |
-| Framework  | SvelteKit + Svelte 5 (Runes), Tailwind CSS 4, adapter-static                |
-| Darstellung| Sendeplan und Karten; Hausansicht zunächst als Menü, später Canvas/PixiJS |
-| Speicher   | IndexedDB (Spielstände), Export/Import als Datei                            |
-| Offline    | Service Worker (bereits im Template vorhanden)                              |
-| Tests      | Vitest, Playwright, Simulationstests mit festen Seeds                       |
-| Narrativ   | Ink (inkjs) für Romanze und Ereignisketten (geplant)                        |
-| Verteilung | GitHub Pages, optional Selfhosting, optional Android-Wrapper                |
-| CI         | GitHub Actions (bereits im Template vorhanden)                              |
+| Bereich     | Festlegung                                                                                                   |
+| ----------- | ------------------------------------------------------------------------------------------------------------ |
+| Sprache     | TypeScript                                                                                                   |
+| Framework   | SvelteKit + Svelte 5 (Runes), Tailwind CSS 4, adapter-static                                                 |
+| Darstellung | Sendeplan und Karten; Hausansicht im MVP als Aufzug-/Menü-Navigation, Pixelgrafik (Canvas/PixiJS) ab 0.2/1.0 |
+| Speicher    | IndexedDB (Spielstände), Export/Import als Datei                                                             |
+| Offline     | Service Worker (bereits im Template vorhanden)                                                               |
+| Tests       | Vitest, Playwright, Simulationstests mit festen Seeds                                                        |
+| Narrativ    | Ink (inkjs) für Romanze und Ereignisketten (geplant)                                                         |
+| Verteilung  | GitHub Pages, optional Selfhosting, optional Android-Wrapper                                                 |
+| CI          | GitHub Actions (bereits im Template vorhanden)                                                               |
 
 ### 9.3 Modulstruktur (geplant)
 
@@ -410,44 +411,55 @@ Zunächst nur deklarative JSON-Pakete (Formate, Cluster, Ereignisse, Bewohner, T
 
 - Eigenes Branding, fiktive Plattformen, keine realen Personen, Marken oder Logos.
 - Mad-TV-Rechte: Struktur und Tonfall als Hommage, keine Übernahme von Assets, Namen oder Texten. TVTower-Lizenzbedingungen beachten; Code nicht übernehmen.
-- Namensrecherche (DPMA/EUIPO, Domains, GitHub) vor Veröffentlichung von „Madfluencer“.
+- Namensrecherche für „Madfluencer“ wurde durch den Maintainer durchgeführt; Dokumentation der Abgrenzung, Disclaimer und Altershinweis folgen vor Veröffentlichung (Issue #5).
 - Reale Rechtsregeln erscheinen als Spielvereinfachung ohne Rechtsberatung.
 - Satire gegenüber Gruppen sorgfältig prüfen; Beziehungsdrama ohne explizite Inhalte; Warnhinweis Alter 16+.
 - Datenschutz: nur lokale Daten, keine Konten.
 
 ## 14. Roadmap
 
-| Version     | Inhalt                                                                                           |
-| ----------- | ------------------------------------------------------------------------------------------------ |
-| 0.0 Prototyp | Simulationskern, Phase 0, ein Cluster-Set, Reichweitenformel, Tests                             |
-| 0.1 MVP     | Phasen 0–2, Live, Monetarisierung, Werbekennzeichnung, 8 Cluster, 40 Formate, Speichern         |
-| 0.2         | Haus und Bewohner, Kooperationen, Reactions, Romanze (eine Linie), Mod-Import                    |
-| 0.3         | Sender-Modus mit Sendeplan, Werbeblöcke, Rundfunkmeilenstein, Konkurrenz-KI                      |
-| 0.4         | Mogul-Phase, Übernahmen, Sabotage, Epiloge                                                      |
-| 1.0         | Politur, Lokalisierung, Barrierefreiheit, Content-Pakete, Android-Wrapper                        |
+| Version      | Inhalt                                                                                                                                                                                                  |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0.0 Prototyp | Simulationskern, Phase 0 (tageweise), ein Cluster-Set, Reichweitenformel, Tests                                                                                                                         |
+| 0.1 MVP      | Phasen 0–2 (hybrid: Phase 0–1 Tag, ab Phase 2 Woche), Live, Monetarisierung, Werbekennzeichnung, WG-Basis (Einzug Ende Phase 0, Aufzug-Menü), erste 3-stufige Romanze, 8 Cluster, 40 Formate, Speichern |
+| 0.2          | WG-Haus-Vollausbau (8–12 Bewohner, alle Etagen, Personal), Kooperationen, Reactions, voller Romanze-Ausbau (Ink), optionale Pixelgrafik-Hausansicht, Mod-Import                                         |
+| 0.3          | Sender-Modus mit Sendeplan, Werbeblöcke, Rundfunkmeilenstein, Konkurrenz-KI                                                                                                                             |
+| 0.4          | Mogul-Phase, Übernahmen, Sabotage, Epiloge                                                                                                                                                              |
+| 1.0          | Politur, Lokalisierung (DE/EN), Barrierefreiheit, Pixel-Art/Audio, Content-Pakete, Android-Wrapper                                                                                                      |
 
 MVP-Erfolgsfrage: Will der Spieler nach der Auswertung sofort die nächste Woche besser planen?
 
 ## 15. Risiken
 
-| Risiko                              | Gegenmaßnahme                                                   |
-| ----------------------------------- | --------------------------------------------------------------- |
-| Umfang zu groß                      | Strenger MVP (Phasen 0–2), Akte als Updates                     |
-| Realitätsnähe veraltet              | Schwellen als Konfiguration mit Stand-Datum                     |
-| Dominante Strategie (Kontroverse)   | Langzeitkosten für Vertrauen und Werbekunden, Balancing-Tests   |
-| Rechtsrisiko Hommage/Marken         | Eigenes Branding, Namensprüfung                                 |
-| Unklare Ursachen für Spieler        | Erklärbare Auswertung als Pflichtfeature                        |
-| Thematische Klischees               | Satirische Prüfung, Community-Review                            |
-| Wartungsaufwand Content             | Datenpakete, Schema, Beitragsleitfaden                          |
+| Risiko                            | Gegenmaßnahme                                                 |
+| --------------------------------- | ------------------------------------------------------------- |
+| Umfang zu groß                    | Strenger MVP (Phasen 0–2), Akte als Updates                   |
+| Realitätsnähe veraltet            | Schwellen als Konfiguration mit Stand-Datum                   |
+| Dominante Strategie (Kontroverse) | Langzeitkosten für Vertrauen und Werbekunden, Balancing-Tests |
+| Rechtsrisiko Hommage/Marken       | Eigenes Branding, Namensprüfung                               |
+| Unklare Ursachen für Spieler      | Erklärbare Auswertung als Pflichtfeature                      |
+| Thematische Klischees             | Satirische Prüfung, Community-Review                          |
+| Wartungsaufwand Content           | Datenpakete, Schema, Beitragsleitfaden                        |
 
-## 16. Offene Entscheidungen
+## 16. Entscheidungen und offene Punkte
 
-1. Lizenz des Codes (Apache-2.0 aus dem Template beibehalten oder wechseln) und der Inhalte.
-2. Finaler Name und Untertitel.
-3. Start im Haus oder Einzug erst in Phase 2.
-4. Umfang der Hausansicht im MVP (Menü vs. Pixelgrafik).
-5. Deutsch zuerst oder zweisprachig.
-6. Grad der Rundenstruktur (Tag vs. Woche).
+### 16.1 Festgelegte Grundsatzentscheidungen (Stand: 28.12.2026, Issue #4)
+
+| Thema              | Entscheidung                                                                                                      |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| Lizenz             | **Apache-2.0** für Quellcode beibehalten; Assets und Inhaltspakete getrennt (z. B. CC-BY-4.0 / CC0).              |
+| Hauptname          | **„Madfluencer“** ist final (Markenrecherche durch den Maintainer durchgeführt).                                  |
+| Sprachstrategie    | **Deutsch zuerst**, i18n-Struktur (Textschlüssel) von Anfang an vorbereitet; Englisch ab Version `1.0`.           |
+| Rundenstruktur     | **Hybrid:** Phase 0–1 tageweise zum Einstieg, ab Phase 2 wöchentlicher Planer (7 Tage + Ereignis-Eingriffe).      |
+| Einzug ins WG-Haus | **Ende von Phase 0** (MVP `0.1` mit Haus-Basis; Vollausbau in `0.2`).                                             |
+| Hausansicht im MVP | **Aufzug-/Menü-Navigation** (schnell, barrierefrei, mobile-first); Pixelgrafik-Querschnitt ab `0.2` / `1.0`.      |
+| Plattformmodell    | **Multi-Format-Feature-Matrix** statt 1:1-Format-Schubladen (USP, Algorithmus, Zielgruppen, Regeln, Werbeumfeld). |
+| Romanze            | **Erste 3-stufige Romanze bereits im MVP (`0.1`)**; voller Ausbau (5 Stufen, Ink) in `0.2`.                       |
+
+### 16.2 Noch offen
+
+1. **Finaler satirischer Untertitel** (vorerst „Madfluencer“ ohne Untertitel; Klärung im Rahmen von Branding/UI, Issue #21).
+2. **Detailausarbeitung der Multi-Format-Plattformmatrix** inkl. Anzahl fiktiver Plattformen im MVP (Issue #28).
 
 ## 17. Quellen (Recherchegrundlage)
 

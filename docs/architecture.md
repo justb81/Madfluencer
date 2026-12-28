@@ -9,7 +9,7 @@ Das Spielkonzept steht im Game Design Document ([`GDD.md`](GDD.md)). Dieses Doku
 
 ## 1. Introduction and Goals
 
-Madfluencer ist eine satirische Creator-zu-Medienmogul-Simulation als rein clientseitige, offlinefähige Progressive Web App (SvelteKit, Svelte 5, Tailwind 4). Der Spieler steigt vom Ein-Personen-Kanal über ein WG-Haus und einen Sender zum Medienkonzern auf und plant dabei Woche für Woche Inhalte, Werbung und Beziehungen.
+Madfluencer ist eine satirische Creator-zu-Medienmogul-Simulation als rein clientseitige, offlinefähige Progressive Web App (SvelteKit, Svelte 5, Tailwind 4). Der Spieler steigt vom Ein-Personen-Kanal über ein WG-Haus und einen Sender zum Medienkonzern auf und plant dabei Inhalte (hybrid: in Phase 0–1 tageweise, ab Phase 2 wöchentlich), Werbung und Beziehungen.
 
 ### 1.1 Quality goals
 
@@ -83,7 +83,7 @@ Eine neu veröffentlichte Abhängigkeitsversion darf erst übernommen werden, we
 
 ### 8.4 Licensing
 
-Apache-2.0. Jede eigene Datei beginnt mit einer SPDX-Copyright-Zeile gefolgt von der Lizenzkennung, in der Kommentarsyntax ihrer Sprache; `pnpm headers:check` prüft das, `--fix` ergänzt fehlende Header. Vendorte, generierte und kommentarlose Dateien sind in `scripts/check-spdx-headers.mjs` mit jeweils einer Begründung ausgenommen. Grafiken, Musik und Inhaltspakete werden getrennt mit Herkunft und Lizenz ausgewiesen.
+Apache-2.0. Jede eigene Datei beginnt mit einer SPDX-Copyright-Zeile gefolgt von der Lizenzkennung, in der Kommentarsyntax ihrer Sprache; `pnpm headers:check` prüft das, `--fix` ergänzt fehlende Header. Vendorte, generierte und kommentarlose Dateien sind in `scripts/check-spdx-headers.mjs` mit jeweils einer Begründung ausgenommen. Grafiken, Musik und Inhaltspakete werden getrennt mit Herkunft und Lizenz ausgewiesen (z. B. CC-BY-4.0 / CC0).
 
 ## 9. Architecture Decisions
 
@@ -92,7 +92,9 @@ Apache-2.0. Jede eigene Datei beginnt mit einer SPDX-Copyright-Zeile gefolgt von
 - **Runes-Singletons statt Stores.** Runes sind die zukunftsweisende Svelte-5-API und halten Zustandsklassen schlicht und testbar.
 - **Deterministischer Simulationskern.** Seed-basierter Zufall macht Balancing und Regressionstests reproduzierbar.
 - **Deklarative Inhaltspakete.** Zunächst nur JSON-Daten, keine ausführbaren Mod-Skripte; das hält Import, Kompatibilität und Sicherheit überschaubar.
-- **Simulierte, fiktive Plattformen.** Keine echten APIs, keine Marken; reale Schwellen stehen als Konfiguration mit Stand-Datum.
+- **Simulierte, fiktive Multi-Format-Plattformen.** Keine echten APIs, keine Marken; jede Plattform unterstützt mehrere Formate und unterscheidet sich über USP, Algorithmus, Zielgruppen-Cluster und Regeln. Reale Schwellen stehen als Konfiguration mit Stand-Datum.
+- **Deutsch zuerst mit vorbereiteter i18n-Struktur.** Alle Spiel- und UI-Texte nutzen von Anfang an Textschlüssel; Englisch folgt ab Version 1.0 (GDD, Kapitel 16.1).
+- **Hybrid-Rundenstruktur.** Phase 0–1 werden tageweise gespielt (einfacher Einstieg), ab Phase 2 greift der wöchentliche Planer (GDD, Kapitel 4.1).
 - **SPDX-Header statt REUSE.** Volle REUSE-Konformität bräuchte eine `REUSE.toml`, die Urheberschaft über JSON- und Binärdateien behauptet, von denen manche generiert oder vendort sind. Diesen Anspruch erhebt das Projekt nicht. Begründung am Anfang von `scripts/check-spdx-headers.mjs`.
 - **pnpm statt npm.** npm kennt kein Gegenstück zu `minimumReleaseAge` bei der Installation (§8.3).
 
