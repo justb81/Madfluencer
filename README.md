@@ -15,14 +15,14 @@ Das Spielprinzip lehnt sich an Mad TV an (Sendeplan, Werbung, Nachrichten, Konku
 
 ## Spielphasen
 
-| Phase | Inhalt |
-| ----- | ------ |
-| 0 Garage | Erste Videos und Live-Streams, 0 bis ca. 1.000 Follower |
-| 1 Monetarisierung | Partnerprogramme, Mitgliedschaften, erste Einnahmen |
-| 2 Marken und Regeln | Brand-Deals, Werbekennzeichnung, Plattformabhängigkeit |
-| 3 Haus und Netzwerk | WG-Haus, Bewohner, Kooperationen, Reactions, Romanze |
-| 4 Sender | Sendeplan, Werbeblöcke, Quoten, Rundfunkmeilenstein |
-| 5 Mogul | Übernahmen, Exklusivverträge, Sabotage |
+| Phase               | Inhalt                                                  |
+| ------------------- | ------------------------------------------------------- |
+| 0 Garage            | Erste Videos und Live-Streams, 0 bis ca. 1.000 Follower |
+| 1 Monetarisierung   | Partnerprogramme, Mitgliedschaften, erste Einnahmen     |
+| 2 Marken und Regeln | Brand-Deals, Werbekennzeichnung, Plattformabhängigkeit  |
+| 3 Haus und Netzwerk | WG-Haus, Bewohner, Kooperationen, Reactions, Romanze    |
+| 4 Sender            | Sendeplan, Werbeblöcke, Quoten, Rundfunkmeilenstein     |
+| 5 Mogul             | Übernahmen, Exklusivverträge, Sabotage                  |
 
 Der erste spielbare Umfang (MVP) umfasst die Phasen 0 bis 2. Details stehen im Game Design Document.
 
@@ -58,21 +58,21 @@ Voraussetzung: Node 22+ und pnpm 10+; `.nvmrc` legt die in CI genutzte Version f
 
 ## Befehle
 
-| Aufgabe               | Befehl                                               |
-| --------------------- | ---------------------------------------------------- |
-| Dev-Server            | `pnpm dev`                                           |
-| Produktions-Build     | `pnpm build`                                         |
-| Build-Vorschau        | `pnpm preview`                                       |
-| Typprüfung            | `pnpm typecheck`                                     |
-| Unit-Tests            | `pnpm test` / `pnpm test:watch`                      |
-| Unit-Tests + Coverage | `pnpm test:coverage`                                 |
-| E2E-Tests             | `pnpm test:e2e` (baut zuerst, dann Playwright)       |
-| Lint                  | `pnpm lint` (`pnpm lint:fix` schreibt)               |
-| Format                | `pnpm format` (`pnpm format:check` prüft)            |
-| SPDX-Header           | `pnpm headers:check`                                 |
-| Doku-Verweise         | `pnpm docs:check`                                    |
-| Abhängigkeitslizenzen | `pnpm licenses:check`                                |
-| Abhängigkeits-Audit   | `pnpm audit`                                         |
+| Aufgabe               | Befehl                                         |
+| --------------------- | ---------------------------------------------- |
+| Dev-Server            | `pnpm dev`                                     |
+| Produktions-Build     | `pnpm build`                                   |
+| Build-Vorschau        | `pnpm preview`                                 |
+| Typprüfung            | `pnpm typecheck`                               |
+| Unit-Tests            | `pnpm test` / `pnpm test:watch`                |
+| Unit-Tests + Coverage | `pnpm test:coverage`                           |
+| E2E-Tests             | `pnpm test:e2e` (baut zuerst, dann Playwright) |
+| Lint                  | `pnpm lint` (`pnpm lint:fix` schreibt)         |
+| Format                | `pnpm format` (`pnpm format:check` prüft)      |
+| SPDX-Header           | `pnpm headers:check`                           |
+| Doku-Verweise         | `pnpm docs:check`                              |
+| Abhängigkeitslizenzen | `pnpm licenses:check`                          |
+| Abhängigkeits-Audit   | `pnpm audit`                                   |
 
 Unit-Tests laufen im Vitest-Projekt `server` (Node) und treffen `src/**/*.{test,spec}.{js,ts}`. Jeder Test muss mindestens eine Assertion enthalten. Für `src/lib/utils/**` gilt eine Coverage-Schwelle von 90 %. Browserabhängiges Verhalten deckt Playwright in `e2e/` ab.
 
