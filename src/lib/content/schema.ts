@@ -6,7 +6,7 @@ export type ContentVersion = string;
 /**
  * Format (Inhaltsformat).
  *
- * Siehe GDD §6.1 und §8 sowie architecture.md §9.3 für das Konzept.
+ * Siehe GDD §6.1 und §8 für das Konzept.
  */
 export interface Format {
   id: string;
@@ -118,7 +118,7 @@ export interface Resident {
 /**
  * Manifest für Inhaltspakete.
  *
- * Siehe architecture.md §9.5: Name, Version, Autor, Lizenz, Abhängigkeiten.
+ * Siehe GDD §9.5: Name, Version, Autor, Lizenz, Abhängigkeiten.
  */
 export interface ContentPackManifest {
   name: string;
