@@ -1,11 +1,33 @@
 // SPDX-FileCopyrightText: 2026 Bastian Rang and contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/**
- * Declarative JSON content packs and schema validation (see `docs/architecture.md` §5.4).
- *
- * Content schemas, referential integrity checks, and loaders are added starting with Issue #9.
- * Packs contain declarative data only — no executable mod scripts.
- */
+import rawPacks from './packs.json';
+import {
+  assertContentConfig,
+  validateContentConfig,
+  type ContentConfig,
+  type Format,
+  type Cluster,
+  type Advertisement,
+  type Event,
+  type Choice,
+  type Consequence,
+  type Resident,
+  type ContentVersion,
+} from './schema.js';
 
-export {};
+export const contentConfig = assertContentConfig(rawPacks);
+
+export {
+  validateContentConfig,
+  assertContentConfig,
+  type ContentConfig,
+  type Format,
+  type Cluster,
+  type Advertisement,
+  type Event,
+  type Choice,
+  type Consequence,
+  type Resident,
+  type ContentVersion,
+};

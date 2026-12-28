@@ -190,3 +190,7 @@ in non-supporting environments (`browser` from `$app/environment`, plus feature 
 - **Auto-close issues from the PR.** When a PR fully resolves an issue, add a `Closes #<n>` line to
   the PR body so GitHub closes it on merge. List one `Closes #<n>` per fully-resolved issue. Use
   `Refs #<n>` (not `Closes`) for issues the PR only touches partially.
+- **Goal fulfilment.** A session objective is considered fulfilled when the related changes have been
+  committed and pushed as a PR to Main, and the PR passes all CI gates (`pnpm lint`, `pnpm typecheck`,
+  `pnpm test`, `pnpm build`, `pnpm headers:check`, `pnpm docs:check`). The PR must not introduce
+  new errors or warnings in these checks.

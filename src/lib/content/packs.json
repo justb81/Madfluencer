@@ -1,0 +1,478 @@
+// SPDX-FileCopyrightText: 2026 Bastian Rang and contributors
+// SPDX-License-Identifier: Apache-2.0
+
+{
+  "version": "0.1.0",
+  "asOf": "2026-12",
+  "formats": [
+    {
+      "id": "fmt_kurzvideo",
+      "title": "Kurzvideo",
+      "tags": {
+        "topic": ["evergreen", "buerokratie", "humor"],
+        "format": ["challenge", "tutorial"],
+        "tone": ["sarkastisch", "gemütlich"],
+        "depth": ["einsteiger"]
+      },
+      "cost": {
+        "money": 120,
+        "energy": 3,
+        "timeSlots": 1
+      },
+      "fatigue": 0.15,
+      "risk": {
+        "controversy": 0.1
+      }
+    },
+    {
+      "id": "fmt_livestream",
+      "title": "Live-Stream",
+      "tags": {
+        "topic": ["evergreen", " gaming"],
+        "format": ["livestream"],
+        "tone": ["chaotisch", "interaktiv"],
+        "depth": ["fortgeschritten"]
+      },
+      "cost": {
+        "money": 200,
+        "energy": 5,
+        "timeSlots": 2
+      },
+      "fatigue": 0.3,
+      "risk": {
+        "controversy": 0.4
+      }
+    },
+    {
+      "id": "mtl_reaction",
+      "title": "Reaction",
+      "tags": {
+        "topic": ["evergreen"],
+        "format": ["reaction"],
+        "tone": ["sarkastisch"],
+        "depth": ["einsteiger"]
+      },
+      "cost": {
+        "money": 80,
+        "energy": 2,
+        "timeSlots": 1
+      },
+      "fatigue": 0.1,
+      "risk": {
+        "controversy": 0.05
+      }
+    },
+    {
+      "id": "fmt_podcast",
+      "title": "Podcast",
+      "tags": {
+        "topic": ["true crime", "retro gaming"],
+        "format": ["essay"],
+        "tone": ["investigativ", "wissenschaftlich"],
+        "depth": ["fortgeschritten"]
+      },
+      "cost": {
+        "money": 150,
+        "energy": 4,
+        "timeSlots": 2
+      },
+      "fatigue": 0.2,
+      "risk": {
+        "controversy": 0.2
+      }
+    },
+    {
+      "id": "fmt_challenge",
+      "title": "Challenge",
+      "tags": {
+        "topic": ["buerokratie", "handwerken"],
+        "format": ["challenge"],
+        "tone": ["chaotisch"],
+        "depth": ["einsteiger"]
+      },
+      "cost": {
+        "money": 100,
+        "energy": 3,
+        "timeSlots": 1
+      },
+      "fatigue": 0.12,
+      "risk": {
+        "controversy": 0.3
+      }
+    }
+  ],
+
+  "clusters": [
+    {
+      "id": "cl_gaming",
+      "size": 25000,
+      "interests": {
+        "gaming": 1.0,
+        "retro gaming": 0.8,
+        "reaction": 0.3
+      },
+      "loyalty": 0.9,
+      "adTolerance": 0.6,
+      "activity": {
+        "mo": 0.2,
+        "tu": 0.3,
+        "we": 0.4,
+        "th": 0.5,
+        "fr": 0.8,
+        "sa": 0.7,
+        "su": 0.6
+      }
+    },
+    {
+      "id": "cl_buero",
+      "size": 12000,
+      "interests": {
+        "buerokratie": 1.0,
+        "handwerken": 0.7,
+        "retro gaming": 0.3
+      },
+      "loyalty": 0.7,
+      "adTolerance": 0.8,
+      "activity": {
+        "mo": 0.1,
+        "tu": 0.2,
+        "we": 0.3,
+        "th": 0.4,
+        "fr": 0.5,
+        "sa": 0.3,
+        "su": 0.2
+      }
+    },
+    {
+      "id": "cl_lifestyle",
+      "size": 30000,
+      "interests": {
+        "meal prep": 1.0,
+        "heimwerken": 0.6,
+        "bettendecore": 0.5
+      },
+      "loyalty": 0.6,
+      "adTolerance": 0.9,
+      "activity": {
+        "mo": 0.3,
+        "tu": 0.4,
+        "we": 0.5,
+        "th": 0.6,
+        "fr": 0.8,
+        "sa": 0.7,
+        "su": 0.6
+      }
+    },
+    {
+      "id": "cl_truecrime",
+      "size": 15000,
+      "interests": {
+        "true crime": 1.0,
+        "buerokratie": 0.4
+      },
+      "loyalty": 0.8,
+      "adTolerance": 0.5,
+      "activity": {
+        "mo": 0.2,
+        "tu": 0.3,
+        "we": 0.4,
+        "th": 0.5,
+        "fr": 0.9,
+        "sa": 0.8,
+        "su": 0.7
+      }
+    },
+    {
+      "id": "cl_travel",
+      "size": 18000,
+      "interests": {
+        "reisen": 1.0,
+        "essen": 0.5
+      },
+      "loyalty": 0.5,
+      "adTolerance": 0.7,
+      "activity": {
+        "mo": 0.1,
+        "tu": 0.2,
+        "we": 0.3,
+        "th": 0.4,
+        "fr": 0.6,
+        "sa": 0.9,
+        "su": 0.8
+      }
+    },
+    {
+      "id": "cl_fitness",
+      "size": 10000,
+      "interests": {
+        "fitness": 1.0,
+        "gesundheit": 0.6
+      },
+      "loyalty": 0.6,
+      "adTolerance": 0.8,
+      "activity": {
+        "mo": 0.7,
+        "tu": 0.8,
+        "we": 0.9,
+        "th": 0.7,
+        "fr": 0.5,
+        "sa": 0.4,
+        "su": 0.3
+      }
+    },
+    {
+      "id": "cl_tech",
+      "size": 8000,
+      "interests": {
+        "tech": 1.0,
+        "gaming": 0.5
+      },
+      "loyalty": 0.7,
+      "adTolerance": 0.6,
+      "activity": {
+        "mo": 0.3,
+        "tu": 0.4,
+        "we": 0.5,
+        "th": 0.6,
+        "fr": 0.7,
+        "sa": 0.5,
+        "su": 0.4
+      }
+    },
+    {
+      "id": "cl_shipping",
+      "size": 5000,
+      "interests": {
+        "shipping": 1.0,
+        "paar": 0.5
+      },
+      "loyalty": 0.5,
+      "adTolerance": 0.9,
+      "activity": {
+        "mo": 0.1,
+        "tu": 0.2,
+        "we": 0.3,
+        "th": 0.4,
+        "fr": 0.3,
+        "sa": 0.2,
+        "su": 0.1
+      }
+    }
+  ],
+
+  "advertisements": [
+    {
+      "id": "ad_energy_drink",
+      "name": "Energy Drink Co.",
+      "targetClusters": ["cl_gaming", "cl_tech"],
+      "minReach": 5000,
+      "durationWeeks": 4,
+      "brandSafety": "high",
+      "labelingRequired": true
+    },
+    {
+      "id": "ad_stud_gebrae",
+      "name": "Study Abroad Prog.",
+      "targetClusters": ["cl_lifestyle", "cl_travel"],
+      "minReach": 3000,
+      "durationWeeks": 3,
+      "brandSafety": "medium",
+      "labelingRequired": true
+    },
+    {
+      "id": "ad_wearables",
+      "name": "Wearable Tech Ltd.",
+      "targetClusters": ["cl_tech", "cl_fitness"],
+      "minReach": 4000,
+      "durationWeeks": 3,
+      "brandSafety": "high",
+      "labelingRequired": false
+    },
+    {
+      "id": "ad_cosmetics",
+      "name": "Bio Cosmetics",
+      "targetClusters": ["cl_lifestyle"],
+      "minReach": 2000,
+      "durationWeeks": 2,
+      "brandSafety": "high",
+      "labelingRequired": true
+    },
+    {
+      "id": "ad_gaming_gear",
+      "name": "Gaming Gear Inc.",
+      "targetClusters": ["cl_gaming"],
+      "minReach": 6000,
+      "durationWeeks": 5,
+      "brandSafety": "high",
+      "labelingRequired": true
+    }
+  ],
+
+  "events": [
+    {
+      "id": "ev_trend_started",
+      "title": "Neuer Trend entdeckt",
+      "conditions": {
+        "minReach": 2000,
+        "requiredTags": ["evergreen"],
+        "excludedTags": ["polarisierend"]
+      },
+      "weights": {
+        "controversy": 0.2,
+        "popularity": 0.8
+      },
+      "choices": [
+        {
+          "label": "Format dazu produzieren",
+          "weight": 0.6,
+          "consequences": {
+            "reachChange": 500,
+            "moneyChange": 100,
+            "energyChange": -2
+          }
+        },
+        {
+          "label": "Trend ignorieren",
+          "weight": 0.4,
+          "consequences": {
+            "reachChange": 0,
+            "moneyChange": 0,
+            "energyChange": -1
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev_skandal",
+      "title": "Skandal-Woche",
+      "conditions": {
+        "minReach": 5000
+      },
+      "weights": {
+        "controversy": 0.9,
+        "popularity": 0.5
+      },
+      "choices": [
+        {
+          "label": "Sich distanzieren",
+          "weight": 0.5,
+          "consequences": {
+            "reachChange": -1000,
+            "moneyChange": -200,
+            "energyChange": -3,
+            "trustChange": -10
+          }
+        },
+        {
+          "label": "Provokant weitermachen",
+          "weight": 0.5,
+          "consequences": {
+            "reachChange": 2000,
+            "moneyChange": 500,
+            "energyChange": -5,
+            "reputationChange": -20
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev_kooperation_angeboten",
+      "title": "Kooperations-Angebot",
+      "conditions": {},
+      "weights": {
+        "controversy": 0.1,
+        "popularity": 0.9
+      },
+      "choices": [
+        {
+          "label": "Kooperation annehmen",
+          "weight": 0.7,
+          "consequences": {
+            "reachChange": 1500,
+            "moneyChange": 300,
+            "energyChange": -2,
+            "trustChange": 5
+          }
+        },
+        {
+          "label": "Ablehnen",
+          "weight": 0.3,
+          "consequences": {
+            "reachChange": 0,
+            "moneyChange": 0,
+            "energyChange": -1
+          }
+        }
+      ]
+    }
+  ],
+
+  "residents": [
+    {
+      "id": "res_001",
+      "name": "Alex",
+      "themes": ["buerokratie", "handwerken"],
+      "tone": "sarkastisch",
+      "cluster": "cl_buero",
+      "skills": {
+        "schnitt": 2,
+        "recherche": 3,
+        "verhandlung": 1
+      },
+      "needs": {
+        "ruhe": 3,
+        "aufmerksamkeit": 4,
+        "geld": 2,
+        "anerkennung": 3
+      },
+      "personality": {
+        "typ": "introvertiert",
+        "humor": "trocken"
+      }
+    },
+    {
+      "id": "res_002",
+      "name": "Mia",
+      "themes": ["true crime", "reisen"],
+      "tone": "ermittlerisch",
+      "cluster": "cl_truecrime",
+      "skills": {
+        "recherche": 4,
+        "schnitt": 3,
+        "moderation": 2
+      },
+      "needs": {
+        "ruhe": 2,
+        "aufmerksamkeit": 5,
+        "geld": 3,
+        "anerkennung": 4
+      },
+      "personality": {
+        "typ": "extrovertiert",
+        "humor": "sarkastisch"
+      }
+    },
+    {
+      "id": "res_003",
+      "name": "Sam",
+      "themes": ["gaming", "retro gaming"],
+      "tone": "enthusiastisch",
+      "cluster": "cl_gaming",
+      "skills": {
+        "schnitt": 3,
+        "moderation": 4,
+        "recherche": 2
+      },
+      "needs": {
+        "ruhe": 3,
+        "aufmerksamkeit": 5,
+        "geld": 4,
+        "anerkennung": 2
+      },
+      "personality": {
+        "typ": "introvertiert",
+        "humor": "chaotisch"
+      }
+    }
+  ]
+}
