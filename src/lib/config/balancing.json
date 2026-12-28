@@ -1,0 +1,69 @@
+{
+  "version": "1.0.0",
+  "asOf": "2026-12",
+  "time": {
+    "slotsPerDay": 4,
+    "daysPerWeek": 7
+  },
+  "phase0": {
+    "initialResources": {
+      "money": 250,
+      "energy": 100,
+      "maxEnergy": 100,
+      "trust": 50,
+      "brandReputation": 10,
+      "trendKnowledge": 0,
+      "burnoutThreshold": 15
+    },
+    "baseReach": {
+      "startingFollowers": 0,
+      "initialViewersMin": 0,
+      "initialViewersMax": 3,
+      "byPlatform": {
+        "cliprush": 120,
+        "deepview": 80,
+        "livenest": 40,
+        "posegram": 60
+      }
+    },
+    "graduation": {
+      "targetFollowers": 1000,
+      "minStableDays": 7,
+      "requireNiche": true
+    },
+    "equipmentTiers": [
+      {
+        "id": "starter_phone_ringlight",
+        "level": 0,
+        "nameKey": "equipment.starterPhoneRinglight",
+        "cost": 0,
+        "qualityMultiplier": 1.0,
+        "minLiveQuality": 0.3
+      },
+      {
+        "id": "clip_mic_tripod",
+        "level": 1,
+        "nameKey": "equipment.clipMicTripod",
+        "cost": 180,
+        "qualityMultiplier": 1.2,
+        "minLiveQuality": 0.5
+      },
+      {
+        "id": "usb_mic_softbox",
+        "level": 2,
+        "nameKey": "equipment.usbMicSoftbox",
+        "cost": 480,
+        "qualityMultiplier": 1.45,
+        "minLiveQuality": 0.7
+      },
+      {
+        "id": "camera_studio_kit",
+        "level": 3,
+        "nameKey": "equipment.cameraStudioKit",
+        "cost": 1100,
+        "qualityMultiplier": 1.75,
+        "minLiveQuality": 0.9
+      }
+    ]
+  }
+}
