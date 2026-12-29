@@ -16,6 +16,8 @@ export interface Format {
     format: readonly string[];
     tone: readonly string[];
     depth: readonly string[];
+    timeliness: readonly string[];
+    sensitivity: readonly string[];
   };
   cost: {
     money: number;
@@ -191,7 +193,7 @@ function validateFormat(value: unknown, path: string, issues: ValidationIssue[])
     issues.push({ path: `${path}.tags`, message: 'must be a tags object' });
   } else {
     const tagsAny = tags as Record<string, unknown>;
-    for (const key of ['topic', 'format', 'tone', 'depth'] as const) {
+    for (const key of ['topic', 'format', 'tone', 'depth', 'timeliness', 'sensitivity'] as const) {
       if (!(key in tagsAny)) {
         issues.push({ path: `${path}.tags.${key}`, message: `missing required tag "${key}"` });
       } else {

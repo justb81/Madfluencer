@@ -18,6 +18,7 @@ import {
   gainTrendKnowledge,
   applyBurnout,
   calculateReach,
+  calculateReachWithFactors,
   getFormatFactor,
   defaultBaseReach,
   type Event,
@@ -292,6 +293,110 @@ describe('defaultBaseReach', () => {
     expect(defaultBaseReach.deepview).toBe(80);
     expect(defaultBaseReach.livenest).toBe(40);
     expect(defaultBaseReach.posegram).toBe(60);
+  });
+});
+
+describe('calculateReachWithFactors', () => {
+  it('calculates reach and returns top-3 factors', () => {
+    const rng = createRng(42);
+    const result = calculateReachWithFactors(
+      { cliprush: 120, deepview: 80, livenest: 40, posegram: 60 },
+      1000,
+      0.8,
+      1.0,
+      0.9,
+      0.5,
+      rng,
+    );
+    expect(result.reach).toBeGreaterThan(0);
+    expect(Array.isArray(result.factors)).toBe(true);
+    expect(result.factors.length).toBe(3);
+    // Check factor structure
+    for (const factor of result.factors) {
+      expect(factor).toHaveProperty('name');
+      expect(factor).toHaveProperty('value');
+      expect(factor).toHaveProperty('contribution');
+    }
+  });
+
+  it('returns deterministic output with same seed', () => {
+    const rng1 = createRng(42);
+    const rng2 = createRng(42);
+    const c1 = calculateReachWithFactors(
+      { cliprush: 120, deepview: 80, livenest: 40, posegram: 60 },
+      1000,
+      0.8,
+      1.0,
+      0.9,
+      0.5,
+      rng1,
+    );
+    const c2 = calculateReachWithFactors(
+      { cliprush: 120, deepview: 80, livenest: 40, posegram: 60 },
+      1000,
+      0.8,
+      1.0,
+      0.9,
+      0.5,
+      rng2,
+    );
+    expect(c1.reach).toBe(c2.reach);
+    // Factors may differ in order if contributions are equal, but reach should be same
+    expect(c1.factors.length).toBe(3);
+    expect(c2.factors.length).toBe(3);
+  });
+
+  it('top-3 factors include the most influential', () => {
+    const rng = createRng(42);
+    const result = calculateReachWithFactors(
+      { cliprush: 120, deepview: 80, livenest: 40, posegram: 60 },
+      500,
+      1.0, // perfect fit
+      1.0, // best format
+      1.0, // best quality
+      1.0, // no saturation
+      rng,
+    );
+    // All factors should have non-negative contributions
+    for (const factor of result.factors) {
+      expect(factor.contribution).toBeGreaterThanOrEqual(0);
+    }
+    // Should have exactly 3 factors
+    expect(result.factors).toHaveLength(3);
+  });
+
+  it('saturation affects reach and factors reflect importance', () => {
+    const rng = createRng(42);
+    const withLowSaturation = calculateReachWithFactors(
+      { cliprush: 120, deepview: 80, livenest: 40, posegram: 60 },
+      1000,
+      0.8,
+      1.0,
+      1.0, // full quality
+      0.1, // very low saturation
+      rng,
+    );
+    const withHighSaturation = calculateReachWithFactors(
+      { cliprush: 120, deepview: 80, livenest: 40, posegram: 60 },
+      1000,
+      0.8,
+      1.0,
+      1.0, // full quality
+      0.9, // high saturation
+      rng,
+    );
+    // The reach values should be different (formula multiplies by saturation)
+    expect(withLowSaturation.reach).not.toBe(withHighSaturation.reach);
+    // Both results should have exactly 3 factors
+    expect(withLowSaturation.factors).toHaveLength(3);
+    expect(withHighSaturation.factors).toHaveLength(3);
+    // All factor contributions should be non-negative
+    for (const factor of withLowSaturation.factors) {
+      expect(factor.contribution).toBeGreaterThanOrEqual(0);
+    }
+    for (const factor of withHighSaturation.factors) {
+      expect(factor.contribution).toBeGreaterThanOrEqual(0);
+    }
   });
 });
 

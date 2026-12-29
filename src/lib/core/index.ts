@@ -164,11 +164,7 @@ export function restoreEnergy(resources: Resources, amount: number, maxEnergy: n
 /**
  * Gain money from platform payouts, deals, etc.
  */
-export function gainMoney(
-  resources: Resources,
-  amount: number,
-  rng: XorShift128Plus, // eslint-disable-line no-unused-vars
-): Resources {
+export function gainMoney(resources: Resources, amount: number, rng: XorShift128Plus): Resources {
   resources.money += Math.round(amount * (1 + rng.random() * 0.1)); // small variance
   return resources;
 }
@@ -239,7 +235,7 @@ export function calculateReach(
   // Saturation modifier [0, 1] - decreases with repetition
   saturation: number,
   // Random seed-based factor [0.9, 1.1]
-  rng: XorShift128Plus, // eslint-disable-line no-unused-vars
+  rng: XorShift128Plus,
 ): number {
   const randomFactor = 0.9 + rng.random() * 0.2; // [0.9, 1.1]
   const fit = Math.max(0, Math.min(1, tagFit));
@@ -253,6 +249,100 @@ export function calculateReach(
   const reach = base * clusterSize * fit * formatFactor * qualityClamped * sat * randomFactor;
 
   return Math.floor(reach);
+}
+
+/**
+ * Calculates expected reach and returns the top-3 influencing factors for explainability.
+ * Returns an object with the reach value and the top 3 factors as {name, value} pairs.
+ * The factors are sorted by their contribution to the reach calculation in descending order.
+ */
+export function calculateReachWithFactors(
+  // Basisreichweite per platform (from balancing config)
+  baseReachByPlatform: Record<string, number>,
+  // Cluster size (number of potential viewers)
+  clusterSize: number,
+  // Tag fit score [0, 1] - weighted match between content tags and cluster interests
+  tagFit: number,
+  // Format factor for this platform/content
+  formatFactor: number,
+  // Quality modifier [0, 1] based on equipment, skills, etc.
+  quality: number,
+  // Saturation modifier [0, 1] - decreases with repetition
+  saturation: number,
+  // Random seed-based factor [0.9, 1.1]
+  rng: XorShift128Plus,
+): { reach: number; factors: Array<{ name: string; value: number; contribution: number }> } {
+  const randomFactor = 0.9 + rng.random() * 0.2; // [0.9, 1.1]
+  const fit = Math.max(0, Math.min(1, tagFit));
+  const qualityClamped = Math.max(0, Math.min(1, quality));
+  const sat = Math.max(0, Math.min(1, saturation));
+
+  // Base contribution components (before random)
+  const base =
+    ((baseReachByPlatform['cliprush'] ?? 0) + (baseReachByPlatform['deepview'] ?? 0)) /
+    2; /* average base */
+
+  // Calculate raw contributions (partial product without random)
+  // Each component's "marginal" contribution is computed as:
+  // - fit contribution: base * clusterSize * formatFactor * quality * saturation * randomFactor / fit (if fit > 0)
+  // But simpler: compute each factor's standalone effect by varying it
+
+  // Reach with all factors
+  const reachAll = Math.floor(
+    base * clusterSize * fit * formatFactor * qualityClamped * sat * randomFactor,
+  );
+
+  // Reach with fit = 0 (remove fit influence)
+  const reachNoFit = Math.floor(
+    base * clusterSize * 0 * formatFactor * qualityClamped * sat * randomFactor,
+  );
+
+  // Reach with formatFactor = 0 (remove format influence)
+  const reachNoFormat = Math.floor(
+    base * clusterSize * fit * 0 * qualityClamped * sat * randomFactor,
+  );
+
+  // Reach with quality = 0 (remove quality influence)
+  const reachNoQuality = Math.floor(
+    base * clusterSize * fit * formatFactor * 0 * sat * randomFactor,
+  );
+
+  // Reach with saturation = 0 (remove saturation influence)
+  const reachNoSat = Math.floor(
+    base * clusterSize * fit * formatFactor * qualityClamped * 0 * randomFactor,
+  );
+
+  // Compute marginal contributions
+  const fitContribution = reachAll - reachNoFit;
+  const formatContribution = reachAll - reachNoFormat;
+  const qualityContribution = reachAll - reachNoQuality;
+  const saturationContribution = reachAll - reachNoSat;
+
+  // Build factor records with names and relative contributions
+  const factors = [
+    { name: 'Tag-Fit', value: fit, contribution: fitContribution },
+    { name: 'Format-Faktor', value: formatFactor, contribution: formatContribution },
+    { name: 'Qualität', value: quality, contribution: qualityContribution },
+    { name: 'Sättigung', value: sat, contribution: saturationContribution },
+  ];
+
+  // Sort by contribution descending and take top 3
+  factors.sort((a, b) => b.contribution - a.contribution);
+  // Also include cluster size as a factor (always important)
+  const clusterContribution =
+    reachAll - Math.floor(base * 0 * fit * formatFactor * qualityClamped * sat * randomFactor);
+  const clusterFactor = {
+    name: 'Cluster-Größe',
+    value: clusterSize,
+    contribution: clusterContribution,
+  };
+
+  // Re-sort with cluster included, take top 3
+  const allFactors = [clusterFactor, ...factors];
+  allFactors.sort((a, b) => b.contribution - a.contribution);
+  const finalTop3 = allFactors.slice(0, 3);
+
+  return { reach: reachAll, factors: finalTop3 };
 }
 
 /**
