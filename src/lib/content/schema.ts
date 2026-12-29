@@ -438,7 +438,9 @@ function validateEvent(value: unknown, path: string, issues: ValidationIssue[]):
     const conditionsAny = conditions as Record<string, unknown>;
     if (
       'minReach' in conditionsAny &&
-      (typeof conditionsAny.minReach !== 'number' || !Number.isFinite(conditionsAny.minReach))
+      (typeof conditionsAny.minReach !== 'number' ||
+        !Number.isFinite(conditionsAny.minReach) ||
+        conditionsAny.minReach < 0)
     ) {
       issues.push({
         path: `${path}.conditions.minReach`,
@@ -453,7 +455,9 @@ function validateEvent(value: unknown, path: string, issues: ValidationIssue[]):
     }
     if (
       'minEnergy' in conditionsAny &&
-      (typeof conditionsAny.minEnergy !== 'number' || !Number.isFinite(conditionsAny.minEnergy))
+      (typeof conditionsAny.minEnergy !== 'number' ||
+        !Number.isFinite(conditionsAny.minEnergy) ||
+        conditionsAny.minEnergy < 0)
     ) {
       issues.push({
         path: `${path}.conditions.minEnergy`,
@@ -462,7 +466,9 @@ function validateEvent(value: unknown, path: string, issues: ValidationIssue[]):
     }
     if (
       'maxEnergy' in conditionsAny &&
-      (typeof conditionsAny.maxEnergy !== 'number' || !Number.isFinite(conditionsAny.maxEnergy))
+      (typeof conditionsAny.maxEnergy !== 'number' ||
+        !Number.isFinite(conditionsAny.maxEnergy) ||
+        conditionsAny.maxEnergy < 0)
     ) {
       issues.push({
         path: `${path}.conditions.maxEnergy`,
@@ -597,6 +603,10 @@ function validateResident(value: unknown, path: string, issues: ValidationIssue[
     issues.push({ path: `${path}.id`, message: 'must be a lowercase slug id' });
   }
 
+  if (!isNonEmptyString(resident.name)) {
+    issues.push({ path: `${path}.name`, message: 'must be a non-empty string' });
+  }
+
   if (
     !Array.isArray(resident.themes) ||
     resident.themes.length === 0 ||
@@ -666,16 +676,12 @@ export function validateContentConfig(data: unknown): ValidationResult {
     return { valid: false, issues: [{ path: '', message: 'config root must be an object' }] };
   }
 
-  // Validate version and asOf meta
-  if (data.version && typeof data.version === 'string') {
-    if (!SEMVER_PATTERN.test(data.version)) {
-      issues.push({ path: 'version', message: 'must match semver format X.Y.Z' });
-    }
+  // Validate version and asOf meta (required, matching platforms.json / balancing.json)
+  if (typeof data.version !== 'string' || !SEMVER_PATTERN.test(data.version)) {
+    issues.push({ path: 'version', message: 'must match semver format X.Y.Z' });
   }
-  if (data.asOf && typeof data.asOf === 'string') {
-    if (!AS_OF_PATTERN.test(data.asOf)) {
-      issues.push({ path: 'asOf', message: 'must match YYYY-MM format with month 01-12' });
-    }
+  if (typeof data.asOf !== 'string' || !AS_OF_PATTERN.test(data.asOf)) {
+    issues.push({ path: 'asOf', message: 'must match YYYY-MM format with month 01-12' });
   }
 
   if (!Array.isArray(data.formats)) {

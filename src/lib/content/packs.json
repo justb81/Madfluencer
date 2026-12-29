@@ -27,7 +27,7 @@
       "id": "fmt_livestream",
       "title": "Live-Stream",
       "tags": {
-        "topic": ["evergreen", " gaming"],
+        "topic": ["evergreen", "gaming"],
         "format": ["livestream"],
         "tone": ["chaotisch", "interaktiv"],
         "depth": ["fortgeschritten"],
@@ -93,7 +93,9 @@
         "topic": ["buerokratie", "handwerken"],
         "format": ["challenge"],
         "tone": ["chaotisch"],
-        "depth": ["einsteiger"]
+        "depth": ["einsteiger"],
+        "timeliness": ["evergreen"],
+        "sensitivity": ["werbefreundlich"]
       },
       "cost": {
         "money": 100,
