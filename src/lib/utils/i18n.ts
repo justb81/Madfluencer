@@ -3,7 +3,7 @@
 
 /**
  * Lightweight, zero-dependency i18n helper (German-first, English planned for 1.0).
- * See `docs/architecture.md` §9 and `docs/GDD.md` §16.1 / Issue #12.
+ * See `docs/architecture.md` §9 and Issue #12.
  */
 
 export type Locale = 'de';
