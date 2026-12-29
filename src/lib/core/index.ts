@@ -55,7 +55,15 @@ export function createRng(seed: number): XorShift128Plus {
 export { XorShift128Plus };
 
 // Export simulation runner (Issue #11: headless balancing tests)
-export { createBalancedStrategy, createControversySpamStrategy, createDurationLiveStrategy, createNicheSaturationStrategy, createDurationReactionStrategy, runHeadlessSimulation, type StrategyConfig } from './simulation.js';
+export {
+  createBalancedStrategy,
+  createControversySpamStrategy,
+  createDurationLiveStrategy,
+  createNicheSaturationStrategy,
+  createDurationReactionStrategy,
+  runHeadlessSimulation,
+  type StrategyConfig,
+} from './simulation.js';
 
 // ---------- Time model ----------
 /**
