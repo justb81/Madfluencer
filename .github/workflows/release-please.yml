@@ -37,9 +37,10 @@ jobs:
           # workflow rather than by a `release: published` event.
           token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
 
-      # release-please writes CHANGELOG.md and package.json with its own
-      # formatting, which does not match our Prettier config — `pnpm format:check`
-      # would fail on the release PR. Reformat and push back onto its branch.
+      # Ensure release-please's JSON edits (package.json,
+      # .release-please-manifest.json) match our Prettier config so
+      # `pnpm format:check` passes on the release PR (CHANGELOG.md itself is
+      # listed in .prettierignore). Reformat and push back onto its branch if needed.
       - name: Check out the release PR branch
         if: ${{ steps.release-please.outputs.pr }}
         uses: actions/checkout@v7

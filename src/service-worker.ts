@@ -28,6 +28,7 @@ sw.addEventListener('install', (event) => {
 });
 
 sw.addEventListener('message', (event) => {
+  if (event.origin !== location.origin) return;
   if (event.data?.type === 'SKIP_WAITING') sw.skipWaiting();
 });
 
