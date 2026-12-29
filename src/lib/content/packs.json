@@ -9,7 +9,9 @@
         "topic": ["evergreen", "buerokratie", "humor"],
         "format": ["challenge", "tutorial"],
         "tone": ["sarkastisch", "gemütlich"],
-        "depth": ["einsteiger"]
+        "depth": ["einsteiger"],
+        "timeliness": ["evergreen", "trend"],
+        "sensitivity": ["werbefreundlich", "polarisierend"]
       },
       "cost": {
         "money": 120,
@@ -28,7 +30,9 @@
         "topic": ["evergreen", " gaming"],
         "format": ["livestream"],
         "tone": ["chaotisch", "interaktiv"],
-        "depth": ["fortgeschritten"]
+        "depth": ["fortgeschritten"],
+        "timeliness": ["trend", "live"],
+        "sensitivity": ["interaktiv", "grenzwertig"]
       },
       "cost": {
         "money": 200,
@@ -47,7 +51,9 @@
         "topic": ["evergreen"],
         "format": ["reaction"],
         "tone": ["sarkastisch"],
-        "depth": ["einsteiger"]
+        "depth": ["einsteiger"],
+        "timeliness": ["evergreen"],
+        "sensitivity": ["werbefreundlich"]
       },
       "cost": {
         "money": 80,
@@ -66,7 +72,9 @@
         "topic": ["true crime", "retro gaming"],
         "format": ["essay"],
         "tone": ["investigativ", "wissenschaftlich"],
-        "depth": ["fortgeschritten"]
+        "depth": ["fortgeschritten"],
+        "timeliness": ["trend", "evergreen"],
+        "sensitivity": ["polarisierend", "werbefreundlich"]
       },
       "cost": {
         "money": 150,
