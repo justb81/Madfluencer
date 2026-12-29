@@ -212,6 +212,7 @@ describe('calculateReach', () => {
     const rng = createRng(42);
     const result = calculateReach(
       { cliprush: 120, deepview: 80, livenest: 40, posegram: 60 },
+      'cliprush',
       1000,
       0.8,
       1.0,
@@ -227,6 +228,7 @@ describe('calculateReach', () => {
     const rng2 = createRng(42);
     const c1 = calculateReach(
       { cliprush: 120, deepview: 80, livenest: 40, posegram: 60 },
+      'cliprush',
       1000,
       0.8,
       1.0,
@@ -236,6 +238,7 @@ describe('calculateReach', () => {
     );
     const c2 = calculateReach(
       { cliprush: 120, deepview: 80, livenest: 40, posegram: 60 },
+      'cliprush',
       1000,
       0.8,
       1.0,
@@ -246,10 +249,10 @@ describe('calculateReach', () => {
     expect(c1).toBe(c2);
   });
 
-  it('uses default base reach when platform keys are missing', () => {
+  it('uses base reach for the given platform, zero when missing', () => {
     const rng = createRng(42);
-    const result = calculateReach({}, 1000, 0.8, 1.0, 0.9, 0.5, rng);
-    // When baseReachByPlatform has no keys, ?? 0 gives 0, so base = 0, reach = 0
+    const result = calculateReach({}, 'cliprush', 1000, 0.8, 1.0, 0.9, 0.5, rng);
+    // baseReachByPlatform has no 'cliprush' key, ?? 0 gives 0, so reach = 0
     expect(result).toBe(0);
   });
 });
@@ -301,6 +304,7 @@ describe('calculateReachWithFactors', () => {
     const rng = createRng(42);
     const result = calculateReachWithFactors(
       { cliprush: 120, deepview: 80, livenest: 40, posegram: 60 },
+      'cliprush',
       1000,
       0.8,
       1.0,
@@ -324,6 +328,7 @@ describe('calculateReachWithFactors', () => {
     const rng2 = createRng(42);
     const c1 = calculateReachWithFactors(
       { cliprush: 120, deepview: 80, livenest: 40, posegram: 60 },
+      'cliprush',
       1000,
       0.8,
       1.0,
@@ -333,6 +338,7 @@ describe('calculateReachWithFactors', () => {
     );
     const c2 = calculateReachWithFactors(
       { cliprush: 120, deepview: 80, livenest: 40, posegram: 60 },
+      'cliprush',
       1000,
       0.8,
       1.0,
@@ -350,6 +356,7 @@ describe('calculateReachWithFactors', () => {
     const rng = createRng(42);
     const result = calculateReachWithFactors(
       { cliprush: 120, deepview: 80, livenest: 40, posegram: 60 },
+      'cliprush',
       500,
       1.0, // perfect fit
       1.0, // best format
@@ -369,6 +376,7 @@ describe('calculateReachWithFactors', () => {
     const rng = createRng(42);
     const withLowSaturation = calculateReachWithFactors(
       { cliprush: 120, deepview: 80, livenest: 40, posegram: 60 },
+      'cliprush',
       1000,
       0.8,
       1.0,
@@ -378,6 +386,7 @@ describe('calculateReachWithFactors', () => {
     );
     const withHighSaturation = calculateReachWithFactors(
       { cliprush: 120, deepview: 80, livenest: 40, posegram: 60 },
+      'cliprush',
       1000,
       0.8,
       1.0,
@@ -446,17 +455,34 @@ describe('ResolvedEvent', () => {
 });
 
 describe('advanceDay', () => {
-  it('advances time by one slot (same as advanceTime)', () => {
+  it('advances time by one full day (4 slots)', () => {
     let time = { ...createInitialTime(), slot: 0 };
     time = advanceDay(time);
-    expect(time.slot).toBe(1);
-    expect(time.day).toBe(1);
+    expect(time.slot).toBe(0);
+    expect(time.day).toBe(2);
+    expect(time.week).toBe(1);
+  });
+
+  it('advanceDay wraps day within the same week', () => {
+    let time = { ...createInitialTime(), day: 3, slot: 0 };
+    time = advanceDay(time);
+    expect(time.slot).toBe(0);
+    expect(time.day).toBe(4);
     expect(time.week).toBe(1);
   });
 
   it('advanceDay wraps week when day reaches 5', () => {
+    let time = { ...createInitialTime(), day: 4, slot: 0 };
+    time = advanceDay(time);
+    expect(time.day).toBe(1);
+    expect(time.week).toBe(2);
+  });
+
+  it('advanceDay wraps week when crossing the slot boundary', () => {
     let time = { ...createInitialTime(), day: 4, slot: 3 };
     time = advanceDay(time);
+    // slot 3 -> 0 (day 4 -> 5 -> wraps to week 2 day 1), then 3 more slots stay in week 2 day 1
+    expect(time.slot).toBe(3);
     expect(time.day).toBe(1);
     expect(time.week).toBe(2);
   });

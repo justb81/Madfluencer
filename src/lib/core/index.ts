@@ -74,13 +74,15 @@ export type GameTime = {
  * Advances the game time by one slot.
  * Wraps around day/week/phase as needed.
  */
+/** Number of time slots in a single game day (Morning, Day, Evening, Night). */
+const SLOTS_PER_DAY = 4;
+
 export function advanceTime(time: GameTime): GameTime {
-  const slotsPerDay = 4;
   let { week, day, slot } = time;
   const phase = time.phase;
 
   slot += 1;
-  if (slot >= slotsPerDay) {
+  if (slot >= SLOTS_PER_DAY) {
     slot = 0;
     day += 1;
     if (day > 4) {
@@ -93,10 +95,14 @@ export function advanceTime(time: GameTime): GameTime {
 }
 
 /**
- * Advances time by one full day (4 slots).
+ * Advances time by one full day (`SLOTS_PER_DAY` slots).
  */
 export function advanceDay(time: GameTime): GameTime {
-  return advanceTime(time);
+  let result = time;
+  for (let i = 0; i < SLOTS_PER_DAY; i += 1) {
+    result = advanceTime(result);
+  }
+  return result;
 }
 
 /**
@@ -220,10 +226,15 @@ export type FormatFactor = {
  * Calculates expected reach for content with given tags and format on a platform.
  * Simplified version of the formula from GDD §6.2:
  * R(i,c,p) = Basisreichweite(Kanal,p) × Größe(c) × fit(i,c) × Formatfaktor(p,Format(i)) × Qualität(i) × Sättigung(i) × Zufall(Seed)
+ *
+ * The base reach is looked up per platform `p` from `baseReachByPlatform`; the
+ * format factor is passed in (callers compute it via `getFormatFactor`).
  */
 export function calculateReach(
   // Basisreichweite per platform (from balancing config)
   baseReachByPlatform: Record<string, number>,
+  // Platform id `p` the content is published on — base reach is looked up per platform
+  platformId: string,
   // Cluster size (number of potential viewers)
   clusterSize: number,
   // Tag fit score [0, 1] - weighted match between content tags and cluster interests
@@ -243,9 +254,7 @@ export function calculateReach(
   const sat = Math.max(0, Math.min(1, saturation));
 
   // R = base × cluster_size × fit × format_factor × quality × saturation × random
-  const base =
-    ((baseReachByPlatform['cliprush'] ?? 0) + (baseReachByPlatform['deepview'] ?? 0)) /
-    2; /* average base */
+  const base = baseReachByPlatform[platformId] ?? 0;
   const reach = base * clusterSize * fit * formatFactor * qualityClamped * sat * randomFactor;
 
   return Math.floor(reach);
@@ -259,6 +268,8 @@ export function calculateReach(
 export function calculateReachWithFactors(
   // Basisreichweite per platform (from balancing config)
   baseReachByPlatform: Record<string, number>,
+  // Platform id `p` the content is published on — base reach is looked up per platform
+  platformId: string,
   // Cluster size (number of potential viewers)
   clusterSize: number,
   // Tag fit score [0, 1] - weighted match between content tags and cluster interests
@@ -278,9 +289,7 @@ export function calculateReachWithFactors(
   const sat = Math.max(0, Math.min(1, saturation));
 
   // Base contribution components (before random)
-  const base =
-    ((baseReachByPlatform['cliprush'] ?? 0) + (baseReachByPlatform['deepview'] ?? 0)) /
-    2; /* average base */
+  const base = baseReachByPlatform[platformId] ?? 0;
 
   // Calculate raw contributions (partial product without random)
   // Each component's "marginal" contribution is computed as:
