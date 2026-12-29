@@ -29,11 +29,7 @@ import {
 
 // Strategy types
 export type StrategyName =
-  | 'balanced'
-  | 'controversy-spam'
-  | 'duration-live'
-  | 'niche-saturation'
-  | 'duration-reaction';
+  'balanced' | 'controversy-spam' | 'duration-live' | 'niche-saturation' | 'duration-reaction';
 
 // Strategy configuration: which platforms/formats to use and how to decide each week
 interface StrategyConfig {
@@ -59,12 +55,18 @@ interface StrategyConfig {
 /** Creates a balanced creator strategy. */
 export function createBalancedStrategy(): StrategyConfig {
   const allowedPlatforms: string[] = ['cliprush', 'deepview'];
-  const allowedFormats: readonly ('short' | 'long' | 'live' | 'text')[] = ['short', 'long'] as const;
+  const allowedFormats: readonly ('short' | 'long' | 'live' | 'text')[] = [
+    'short',
+    'long',
+  ] as const;
 
   return {
     allowedPlatforms,
     allowedFormats,
-    choosePlatform: (rng: XorShift128Plus, platforms: readonly { id: string; formats: Record<string, number> }[]): string => {
+    choosePlatform: (
+      rng: XorShift128Plus,
+      platforms: readonly { id: string; formats: Record<string, number> }[],
+    ): string => {
       const clip = platforms.find((p) => p.id === 'cliprush');
       const deep = platforms.find((p) => p.id === 'deepview');
       if (deep && clip) {
@@ -74,8 +76,11 @@ export function createBalancedStrategy(): StrategyConfig {
       if (clip) return 'cliprush';
       return platforms[0]?.id ?? 'cliprush';
     },
-    chooseFormat: (rng: XorShift128Plus, platform: { id: string; formats: Record<string, number> }, cluster: { id: string; interests: Record<string, number> }): 'short' | 'long' => {
- 
+    chooseFormat: (
+      rng: XorShift128Plus,
+      platform: { id: string; formats: Record<string, number> },
+      cluster: { id: string; interests: Record<string, number> },
+    ): 'short' | 'long' => {
       // platform and cluster are intentionally unused in simplified strategy
       // Note: cluster is ignored at this simplified level; real implementation uses content tags
       const hasGaming = false; // placeholder: would check cluster.interests.gaming
@@ -94,12 +99,18 @@ export function createControversySpamStrategy(): StrategyConfig {
   return {
     allowedPlatforms,
     allowedFormats,
-    choosePlatform: (rng: XorShift128Plus, platforms: readonly { id: string; formats: Record<string, number> }[]): string => {
+    choosePlatform: (
+      rng: XorShift128Plus,
+      platforms: readonly { id: string; formats: Record<string, number> }[],
+    ): string => {
       const clip = platforms.find((p) => p.id === 'cliprush');
-      return clip ? 'cliprush' : platforms[0]?.id ?? 'cliprush';
+      return clip ? 'cliprush' : (platforms[0]?.id ?? 'cliprush');
     },
-    chooseFormat: (rng: XorShift128Plus, platform: { id: string; formats: Record<string, number> }, cluster: { id: string; interests: Record<string, number> }): 'short' =>{
- 
+    chooseFormat: (
+      rng: XorShift128Plus,
+      platform: { id: string; formats: Record<string, number> },
+      cluster: { id: string; interests: Record<string, number> },
+    ): 'short' => {
       // platform and cluster are intentionally unused in simplified strategy
       return 'short';
     },
@@ -115,7 +126,10 @@ export function createDurationLiveStrategy(): StrategyConfig {
   return {
     allowedPlatforms,
     allowedFormats,
-    choosePlatform: (rng: XorShift128Plus, platforms: readonly { id: string; formats: Record<string, number> }[]): string => {
+    choosePlatform: (
+      rng: XorShift128Plus,
+      platforms: readonly { id: string; formats: Record<string, number> }[],
+    ): string => {
       for (const p of platforms) {
         if (p.id === 'livenest') return 'livenest';
         if (p.id === 'deepview') return 'deepview';
@@ -123,8 +137,11 @@ export function createDurationLiveStrategy(): StrategyConfig {
       }
       return platforms[0]?.id ?? 'cliprush';
     },
-    chooseFormat: (rng: XorShift128Plus, platform: { id: string; formats: Record<string, number> }, cluster: { id: string; interests: Record<string, number> }): 'live' => {
- 
+    chooseFormat: (
+      rng: XorShift128Plus,
+      platform: { id: string; formats: Record<string, number> },
+      cluster: { id: string; interests: Record<string, number> },
+    ): 'live' => {
       // platform and cluster are intentionally unused in simplified strategy
       return 'live';
     },
@@ -135,17 +152,26 @@ export function createDurationLiveStrategy(): StrategyConfig {
 /** Creates a niche-saturation strategy. */
 export function createNicheSaturationStrategy(clusterId: string): StrategyConfig {
   const allowedPlatforms: string[] = ['cliprush', 'deepview'];
-  const allowedFormats: readonly ('short' | 'long' | 'live' | 'text')[] = ['short', 'long'] as const;
+  const allowedFormats: readonly ('short' | 'long' | 'live' | 'text')[] = [
+    'short',
+    'long',
+  ] as const;
 
   return {
     allowedPlatforms,
     allowedFormats,
-    choosePlatform: (rng: XorShift128Plus, platforms: readonly { id: string; formats: Record<string, number> }[]): string => {
+    choosePlatform: (
+      rng: XorShift128Plus,
+      platforms: readonly { id: string; formats: Record<string, number> }[],
+    ): string => {
       const clip = platforms.find((p) => p.id === 'cliprush');
-      return clip ? 'cliprush' : platforms[0]?.id ?? 'cliprush';
+      return clip ? 'cliprush' : (platforms[0]?.id ?? 'cliprush');
     },
-    chooseFormat: (rng: XorShift128Plus, platform: { id: string; formats: Record<string, number> }, cluster: { id: string; interests: Record<string, number> }): 'short' | 'long' =>{
- 
+    chooseFormat: (
+      rng: XorShift128Plus,
+      platform: { id: string; formats: Record<string, number> },
+      cluster: { id: string; interests: Record<string, number> },
+    ): 'short' | 'long' => {
       // platform and cluster are intentionally unused in simplified strategy
       // Always pick the same format to test saturation; prefer short for speed
       return 'short';
@@ -162,12 +188,18 @@ export function createDurationReactionStrategy(): StrategyConfig {
   return {
     allowedPlatforms,
     allowedFormats,
-    choosePlatform: (rng: XorShift128Plus, platforms: readonly { id: string; formats: Record<string, number> }[]): string => {
+    choosePlatform: (
+      rng: XorShift128Plus,
+      platforms: readonly { id: string; formats: Record<string, number> }[],
+    ): string => {
       const deep = platforms.find((p) => p.id === 'deepview');
-      return deep ? 'deepview' : platforms[0]?.id ?? 'deepview';
+      return deep ? 'deepview' : (platforms[0]?.id ?? 'deepview');
     },
-    chooseFormat: (rng: XorShift128Plus, platform: { id: string; formats: Record<string, number> }, cluster: { id: string; interests: Record<string, number> }): 'long' =>{
- 
+    chooseFormat: (
+      rng: XorShift128Plus,
+      platform: { id: string; formats: Record<string, number> },
+      cluster: { id: string; interests: Record<string, number> },
+    ): 'long' => {
       // platform and cluster are intentionally unused in simplified strategy
       return 'long';
     },
@@ -204,12 +236,19 @@ function simulateWeek(
     if (strategy.allowedFormats.includes('live') && liveFactor > 0) {
       format = 'live';
     } else {
-      const supported: ('short' | 'long' | 'live' | 'text')[] = strategy.allowedFormats.filter((f) => (platform.formats[f] ?? 0) > 0);
+      const supported: ('short' | 'long' | 'live' | 'text')[] = strategy.allowedFormats.filter(
+        (f) => (platform.formats[f] ?? 0) > 0,
+      );
       if (supported.length > 0) {
         const idx = Math.floor(rng.random() * supported.length);
         format = supported[idx];
       } else {
-        const allFormats: ('short' | 'long' | 'live' | 'text')[] = ['short', 'long', 'live', 'text'];
+        const allFormats: ('short' | 'long' | 'live' | 'text')[] = [
+          'short',
+          'long',
+          'live',
+          'text',
+        ];
         format = allFormats[0];
       }
     }
@@ -231,7 +270,12 @@ function simulateWeek(
 
     // Calculate reach (cluster is guaranteed non-empty by type, size access is safe)
     const clusterSize = cluster.size;
-    const baseReachByPlatform: Record<string, number> = { cliprush: 120, deepview: 80, livenest: 40, posegram: 60 };
+    const baseReachByPlatform: Record<string, number> = {
+      cliprush: 120,
+      deepview: 80,
+      livenest: 40,
+      posegram: 60,
+    };
     // Type guard: ensure clusterSize is valid
     const effectiveClusterSize = Number.isFinite(clusterSize) && clusterSize > 0 ? clusterSize : 1;
     let reach = calculateReach(
@@ -259,7 +303,7 @@ function simulateWeek(
       // Use reach/1000 scale for more modest money gains
       const safeReach = Number.isFinite(reach) && reach >= 0 ? reach : 0;
       moneyChange = Math.floor((safeReach / 1000) * 0.5) - 1;
-      energyChange = - (format === 'live' ? 5 : 3);
+      energyChange = -(format === 'live' ? 5 : 3);
       trustChange = Math.sign(moneyChange) * 1;
     } else {
       // Ignore

@@ -13,15 +13,19 @@ import {
   type StrategyConfig,
 } from './index.js';
 
-function makeOptions(
-  weeks: number,
-  seed: number,
-  strategy: StrategyConfig,
-) {
+function makeOptions(weeks: number, seed: number, strategy: StrategyConfig) {
   const defaultClusters = [
     { id: 'cl_gaming', size: 25000, interests: { gaming: 1.0, retro_gaming: 0.8, reaction: 0.3 } },
-    { id: 'cl_buero', size: 12000, interests: { buerokratie: 1.0, handwerken: 0.7, retro_gaming: 0.3 } },
-    { id: 'cl_lifestyle', size: 30000, interests: { meal_prep: 1.0, heimwerken: 0.6, bettendecore: 0.5 } },
+    {
+      id: 'cl_buero',
+      size: 12000,
+      interests: { buerokratie: 1.0, handwerken: 0.7, retro_gaming: 0.3 },
+    },
+    {
+      id: 'cl_lifestyle',
+      size: 30000,
+      interests: { meal_prep: 1.0, heimwerken: 0.6, bettendecore: 0.5 },
+    },
     { id: 'cl_truecrime', size: 15000, interests: { true_crime: 1.0, buerokratie: 0.4 } },
   ] as const;
 
@@ -93,9 +97,7 @@ describe('Strategy configs', () => {
 
 describe('runHeadlessSimulation', () => {
   it('balanced strategy runs for 4 weeks without throwing', () => {
-    const result = runHeadlessSimulation(
-      makeOptions(4, 42, createBalancedStrategy()),
-    );
+    const result = runHeadlessSimulation(makeOptions(4, 42, createBalancedStrategy()));
     expect(result).toBeDefined();
     expect(result.finalResources).toBeDefined();
     expect(Array.isArray(result.weeklyResources)).toBe(true);
@@ -113,9 +115,7 @@ describe('runHeadlessSimulation', () => {
   });
 
   it('controversy-spam strategy runs for 4 weeks without throwing', () => {
-    const result = runHeadlessSimulation(
-      makeOptions(4, 123, createControversySpamStrategy()),
-    );
+    const result = runHeadlessSimulation(makeOptions(4, 123, createControversySpamStrategy()));
     expect(result).toBeDefined();
     expect(result.finalResources).toBeDefined();
     // Resources should be valid numbers (not NaN)
@@ -125,9 +125,7 @@ describe('runHeadlessSimulation', () => {
   });
 
   it('duration-live strategy runs for 4 weeks without throwing', () => {
-    const result = runHeadlessSimulation(
-      makeOptions(4, 456, createDurationLiveStrategy()),
-    );
+    const result = runHeadlessSimulation(makeOptions(4, 456, createDurationLiveStrategy()));
     expect(result).toBeDefined();
     expect(result.finalResources).toBeDefined();
     // Resources should be valid numbers (not NaN)
@@ -144,21 +142,15 @@ describe('runHeadlessSimulation', () => {
   });
 
   it('duration-reaction strategy runs for 4 weeks without throwing', () => {
-    const result = runHeadlessSimulation(
-      makeOptions(4, 321, createDurationReactionStrategy()),
-    );
+    const result = runHeadlessSimulation(makeOptions(4, 321, createDurationReactionStrategy()));
     expect(result).toBeDefined();
     expect(result.finalResources).toBeDefined();
     expect(result.finalResources.trust).not.toBeNaN();
   });
 
   it('deterministic: same seed produces same results', () => {
-    const result1 = runHeadlessSimulation(
-      makeOptions(4, 42, createBalancedStrategy()),
-    );
-    const result2 = runHeadlessSimulation(
-      makeOptions(4, 42, createBalancedStrategy()),
-    );
+    const result1 = runHeadlessSimulation(makeOptions(4, 42, createBalancedStrategy()));
+    const result2 = runHeadlessSimulation(makeOptions(4, 42, createBalancedStrategy()));
     expect(result1).toBeDefined();
     expect(result2).toBeDefined();
     // Same seed should give same money
@@ -176,9 +168,7 @@ describe('runHeadlessSimulation', () => {
   });
 
   it('runs multiple weeks and tracks resources', () => {
-    const result = runHeadlessSimulation(
-      makeOptions(8, 101, createBalancedStrategy()),
-    );
+    const result = runHeadlessSimulation(makeOptions(8, 101, createBalancedStrategy()));
     expect(result).toBeDefined();
     expect(result.finalResources).toBeDefined();
     // After 8 weeks of balanced play, money should be a valid number
