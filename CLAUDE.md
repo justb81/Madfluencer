@@ -9,7 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Madfluencer** is a satirical creator-to-media-mogul management simulation (an homage to the cult game Mad TV), built as a **client-only Progressive Web App** (SvelteKit + Svelte 5 + Tailwind 4). The player rises from a one-person channel through a shared influencer house and a TV station to a media empire. There is **no backend** — adapter-static emits a prerendered shell that hydrates and then runs entirely in the browser; saves and content packs stay local.
 
-The repository was created from the author's `pwa_template`; the toolchain, PWA plumbing (installable manifest, offline service worker, opt-in update flow) and CI are inherited from it. The module structure (`core/`, `content/`, `config/`, `ui/`) and validated platform/balancing config are in place; the app shell is still a placeholder page and the simulation logic and content packs are next.
+The repository was created from the author's `pwa_template`; the toolchain, PWA plumbing (installable manifest, offline service worker, opt-in update flow) and CI are inherited from it. The module structure (`core/`, `content/`, `config/`, `utils/`, `ui/`), validated platform/balancing/content config, and the playable Phase 0 (Garage) prototype UI are in place.
 
 Project documents (German):
 
@@ -51,8 +51,8 @@ The codebase is organized into the app shell, PWA infrastructure, and the four g
    `src/routes/+page.svelte`, `src/routes/layout.css`.
    `+layout.ts` sets `ssr = false` + `prerender = true` (client-only static site). `+layout.svelte`
    registers the service worker in production (and sheds any stale worker in dev), renders the
-   update banner, and mounts the global `<Toast />`. `+page.svelte` is a placeholder start page —
-   replace it with the game. `layout.css` holds the Tailwind import plus **semantic design
+   update banner, and mounts the global `<Toast />`. `+page.svelte` hosts the playable Phase 0
+   (Garage) prototype shell wired to `state/game.svelte.ts`. `layout.css` holds the Tailwind import plus **semantic design
    tokens** (color / type / radius aliases onto Tailwind's palette, e.g. `bg-accent-strong`,
    `text-danger`) — retune the palette there.
 
@@ -70,15 +70,16 @@ The codebase is organized into the app shell, PWA infrastructure, and the four g
      the `.app-header[data-wco='true']` block in `layout.css`. Inert everywhere else.
 
 3. **Game modules under `src/lib/`** (`docs/architecture.md` §5.4 and `docs/GDD.md`):
-   - `core/` — deterministic, UI- and DOM-free simulation core (`index.ts` scaffold; simulation
-     starts in Issue #7). Randomness must be seed-based so runs are reproducible in tests. ESLint
+   - `core/` — deterministic, UI- and DOM-free simulation core (`index.ts` primitives, `phase0.ts`
+     Garage day cycle). Randomness must be seed-based so runs are reproducible in tests. ESLint
      forbids Svelte, SvelteKit runtime, `ui/`, `state/`, and browser/DOM globals/APIs here.
-   - `content/` — declarative JSON content packs and schema validation (`index.ts` scaffold;
-     validation starts in Issue #9).
+   - `content/` — declarative JSON content packs (`packs.json`) and schema validation (`schema.ts`).
    - `config/` — versioned fictional platform thresholds (`platforms.json`), Phase 0 balancing
      (`balancing.json`), types and runtime validators (`schema.ts`, `index.ts`, `schema.spec.ts`)
      with an `asOf` date, never hard-coded.
-   - `ui/` — screens and UI components (currently `Toast.svelte`).
+   - `utils/` — shared pure helpers (`i18n.ts` German-first text keys and interpolation).
+   - `ui/` — screens and UI components (`Toast.svelte`, `DashboardView.svelte`, `PlannerView.svelte`,
+     `ActionsView.svelte`, `ReportView.svelte`, `ElevatorView.svelte`).
 
 ### State (Svelte 5 runes singletons)
 
