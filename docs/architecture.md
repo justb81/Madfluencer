@@ -57,10 +57,11 @@ Frameworkfreie Logik liegt in reinen `.ts`-Dateien unter `src/lib/core/`, `src/l
 
 Die Zielstruktur unter `src/lib/` ist angelegt:
 
-- `src/lib/core/` — deterministischer, UI- und DOM-freier Simulationskern (Zeit, Wirtschaft, Reichweitenmodell, Ereignisse, Beziehungen, Konkurrenz-KI). Aktuell als Modulpunkt (`index.ts`) angelegt; die Implementierung startet mit Issue #7. ESLint blockiert dort Imports von Svelte, SvelteKit-Laufzeitmodulen, `ui/`, `state/` sowie Browser-/DOM-APIs.
-- `src/lib/content/` — deklarative JSON-Inhaltspakete mit Schema-Validierung. Aktuell als Modulpunkt (`index.ts`) angelegt; die Implementierung startet mit Issue #9.
+- `src/lib/core/` — deterministischer, UI- und DOM-freier Simulationskern (Zeit, Wirtschaft, Reichweitenmodell, Phase-0-Tageszyklus in `phase0.ts`, Ereignistypen). ESLint blockiert dort Imports von Svelte, SvelteKit-Laufzeitmodulen, `ui/`, `state/` sowie Browser-/DOM-APIs.
+- `src/lib/content/` — deklarative JSON-Inhaltspakete (`packs.json`) mit Schema-Validierung (`schema.ts`).
 - `src/lib/config/` — versionierte Plattformschwellen (`platforms.json`), Phase-0-Balancing (`balancing.json`), Typen und Laufzeit-Validierung (`schema.ts`, `index.ts`, `schema.spec.ts`) mit Stand-Datum.
-- `src/lib/ui/` — Bildschirme und UI-Komponenten (aktuell `Toast.svelte`).
+- `src/lib/utils/` — modulübergreifende reine Helfer (`i18n.ts` mit deutschen Textschlüsseln und Interpolation).
+- `src/lib/ui/` — Bildschirme und UI-Komponenten (`Toast.svelte`, `DashboardView.svelte`, `PlannerView.svelte`, `ActionsView.svelte`, `ReportView.svelte`, `ElevatorView.svelte`).
 
 Die fachliche Beschreibung steht im GDD, Kapitel 6 und 9.
 
@@ -78,7 +79,7 @@ Ein pnpm-basierter Build erzeugt ein statisches Verzeichnis `build/`. `.github/w
 
 ### 8.1 State
 
-App-weiter Zustand liegt in `src/lib/state/*.svelte.ts` als einfache Klassen, die als Singletons exportiert werden und `$state`-Runes nutzen. Alles, was Browser-APIs berührt, ist abgesichert und bleibt beim Prerender und in nicht unterstützenden Umgebungen inaktiv. Spielzustand wird von der Simulation getrennt gehalten und lokal gespeichert, mit Export und Import als Datei.
+App-weiter Zustand liegt in `src/lib/state/*.svelte.ts` als einfache Klassen, die als Singletons exportiert werden und `$state`-Runes nutzen. Alles, was Browser-APIs berührt, ist abgesichert und bleibt beim Prerender und in nicht unterstützenden Umgebungen inaktiv. `src/lib/state/game.svelte.ts` bildet als dünnes Runes-Singleton die Brücke zwischen `src/lib/core/phase0.ts` und der Phase-0-UI. Spielzustand wird von der Simulation getrennt gehalten und künftig lokal gespeichert, mit Export und Import als Datei.
 
 ### 8.2 Offline and caching
 
@@ -114,7 +115,7 @@ Für die Simulation gilt zusätzlich: Headless-Läufe mit festen Seeds prüfen, 
 ## 11. Risks and Technical Debt
 
 - Die PWA-Icons in `static/` sind Platzhalter und müssen vor einem Release ersetzt werden.
-- `src/lib/core/` und `src/lib/content/` sind zunächst leere Modulpunkte (`index.ts`), bis die Implementierung aus Issue #7 bzw. #9 erfolgt.
+- `src/lib/core/` und `src/lib/content/` enthalten den ersten Phase-0-Kern sowie erste Pakete und werden schrittweise erweitert.
 - Reale Plattformschwellen ändern sich; die Konfiguration muss ihr Stand-Datum tragen und gepflegt werden.
 - Der Umfang des Spiels ist groß; der MVP beschränkt sich auf die Phasen 0 bis 2.
 - Clientseitig gibt es keinen Ort für Geheimnisse; alles, was ausgeliefert wird, ist öffentlich.
