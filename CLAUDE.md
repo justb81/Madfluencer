@@ -194,3 +194,8 @@ in non-supporting environments (`browser` from `$app/environment`, plus feature 
   committed and pushed as a PR to Main, and the PR passes all CI gates (`pnpm lint`, `pnpm typecheck`,
   `pnpm test`, `pnpm build`, `pnpm headers:check`, `pnpm docs:check`). The PR must not introduce
   new errors or warnings in these checks.
+
+- **PR creation.** Always create pull requests yourself using `git push` + GitHub PR creation workflow.
+  Never assume the system will auto-create PRs. After pushing a branch, verify the PR opens correctly
+  and monitor the CI results until the pipeline completes. If CI fails, address the failures before
+  requesting review or merge.
