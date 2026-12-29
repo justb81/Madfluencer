@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.3.0](https://github.com/justb81/Madfluencer/compare/v0.2.0...v0.3.0) (2026-12-29)
+
+
+### Features
+
+* implement headless simulation harness and anti-dominanz balancing tests (Issue [#11](https://github.com/justb81/Madfluencer/issues/11)) ([ee288b5](https://github.com/justb81/Madfluencer/commit/ee288b5ab407ec4aaa0d7771362e8f46e9f68afa))
+* implement headless simulation harness and anti-dominanz balancing tests (Issue [#11](https://github.com/justb81/Madfluencer/issues/11)) ([75db11c](https://github.com/justb81/Madfluencer/commit/75db11c6b9b690c500913f4ad09ebb8491145d4b))
+
+
+### Bug Fixes
+
+* **pwa:** check message origin and scope manifest id ([8c50e53](https://github.com/justb81/Madfluencer/commit/8c50e5321ecdad5371176efc260cf3b4c99ee209))
+* **pwa:** check message origin and scope manifest id ([d012667](https://github.com/justb81/Madfluencer/commit/d012667802983ee0ff0d468eb32a32b69564be64))
+
 ## [0.2.0](https://github.com/justb81/Madfluencer/compare/v0.1.0...v0.2.0) (2026-12-29)
 
 
