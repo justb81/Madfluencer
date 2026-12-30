@@ -109,7 +109,7 @@ Alle Schwellenwerte sind als Konfigurationsdaten in einer Datei zu führen (sieh
 Ziel: Grundverständnis, erste Reaktionen, erste Entscheidung für eine Nische.
 
 - Realitätsbezug: Die große Mehrheit der Accounts hat weniger als 10.000 Follower (Instagram 82 %, TikTok 72 %, YouTube 65 % laut Creator-Economy-Report 2026 des Influencer Marketing Factory). 0–3 Zuschauer sind der Normalfall.
-- Aktionen: Kurzvideo, Langvideo, erster Live-Stream, Trend beobachten, Equipment verbessern.
+- Aktionen: Kurzvideo, Langvideo, erster Live-Stream, **Kommentare und Likes in anderen Streams beobachten**, Trend beobachten, Equipment verbessern.
 - Live-Gehen ist im MVP `0.1` über **ClipRush** und **DeepView** als Sekundärformat möglich; **LiveNest** als dedizierte Live-Plattform folgt ab `0.2`. Hürden nach fiktiver Plattform (konfiguriert in `src/lib/config/platforms.json`, Stand `2026-12`, siehe [`platforms.md`](platforms.md)):
   - **ClipRush** (MVP): Live ab 18 Jahren und 1.000 Followern; Geschenke ebenfalls ab 18.
   - **DeepView** (MVP): mobiles Live ab 50 Abonnenten, verifizierter Kanal, keine Live-Sperre in 90 Tagen; erste Freischaltung bis 24 Stunden.
@@ -117,6 +117,20 @@ Ziel: Grundverständnis, erste Reaktionen, erste Entscheidung für eine Nische.
 - Spielfigur ist erwachsen (z. B. Quereinsteiger, Studienabbrecher), damit Altersgrenzen stimmig sind.
 - Dauer im Spiel: 10–15 Minuten. Frust ist Humor, kein Dauerzustand.
 - Abschluss: Erster stabiler Wochenrhythmus und eine gewählte Nische. Einladung ins Haus als Aufstiegsmoment.
+
+#### Engagement & Followerwachstum
+
+Das Spiel bietet zwei Wege, um an Follower zu gelangen:
+
+1. **Inhalt creation**: Eigene Videos produzieren generiert stetig Follower, aber in geringerem Maße, wenn man nicht mit anderen Creators interagiert. Basis-Follower-Growth beträgt ca. 20 Follower pro 4 Spielwochen bei reinem Content.
+
+2. **Engagement (Kommentare/Likes)**: Durch aktives Interagieren mit anderen Creators' Content (in der eigenen Nische) kann der Follower-Gain pro Woche um den Faktor 2,5 vervielfacht werden. Engagement kostet 12 Energie pro Aktion und ist maximal 3-mal täglich möglich. Wer sowohl Content erstellt als auch engagiert, wächst ca. 5-mal schneller am Follower-Ziel.
+
+- **Ohne Engagement**: ca. 13 Wochen bis zur Nischen-Freischaltung (1.000 Follower)
+- **Mit regelmäßigem Engagement** (3x/Woche): ca. 5 Wochen bis zur Nischen-Freischaltung
+- Engagement erhöht nicht direkt die Reichweite, sondern wirkt als Hebel für den Algorithmus, um die eigenen Inhalte sichtbarer zu machen.
+
+Motivation-Tipp: Bei unter 50 Followern: „Interagiere mit Creators in deiner Nische, um schneller Follower zu gewinnen.“
 
 ### 5.2 Phase 1 – Monetarisierung (ca. 1.000 bis 10.000 Follower)
 
@@ -422,7 +436,7 @@ Zunächst nur deklarative JSON-Pakete (Formate, Cluster, Ereignisse, Bewohner, T
 ## 12. Balancing und Qualitätssicherung
 
 - Simulation läuft headless mit festen Seeds für Regressionstests.
-- Zielkorridore: Phase 0 in 10–15 Min., erste Monetarisierung nach 3–5 Spielwochen, keine dominante Einzelstrategie (Test: Spam-Kontroverse, Dauer-Live, Einzelnische, Dauer-Reaction).
+- Zielkorridore: Phase 0 in 10–15 Min., erste Monetarisierung nach 3–5 Spielwochen bei regelmäßigem Engagement (ohne Engagement ca. 5–8 Wochen), keine dominante Einzelstrategie (Test: Spam-Kontroverse, Dauer-Live, Einzelnische, Dauer-Reaction).
 - Telemetrie nur lokal und freiwillig (anonymer Export), keine Pflicht-Analytik.
 - Playtests: erste 10 Minuten, Verständlichkeit der Ursachen-Erklärungen, Frustpunkte.
 - Playtest-Fragen aus der Konkurrenzbeobachtung: Tutorial, umständliche Abläufe, Werbefilter, Komfortfunktionen.
