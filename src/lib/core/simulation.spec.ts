@@ -76,7 +76,7 @@ describe('Strategy configs', () => {
   });
 
   it('niche-saturation strategy has required fields', () => {
-    const s = createNicheSaturationStrategy('cl_gaming');
+    const s = createNicheSaturationStrategy();
     expect(s).toHaveProperty('allowedPlatforms');
     expect(s).toHaveProperty('allowedFormats');
     expect(s).toHaveProperty('choosePlatform');
@@ -133,9 +133,7 @@ describe('runHeadlessSimulation', () => {
   });
 
   it('niche-saturation strategy runs for 4 weeks without throwing', () => {
-    const result = runHeadlessSimulation(
-      makeOptions(4, 789, createNicheSaturationStrategy('cl_gaming')),
-    );
+    const result = runHeadlessSimulation(makeOptions(4, 789, createNicheSaturationStrategy()));
     expect(result).toBeDefined();
     expect(result.finalResources).toBeDefined();
     expect(result.finalResources.money).not.toBeNaN();

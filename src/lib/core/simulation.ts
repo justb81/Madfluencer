@@ -32,22 +32,15 @@ export type StrategyName =
   'balanced' | 'controversy-spam' | 'duration-live' | 'niche-saturation' | 'duration-reaction';
 
 // Strategy configuration: which platforms/formats to use and how to decide each week
-interface StrategyConfig {
+export interface StrategyConfig {
   /** Platforms this bot may publish on (non-empty subset of cliprush, deepview, livenest, posegram) */
   allowedPlatforms: string[];
   /** Formats this bot may use (short, long, live, text) */
   allowedFormats: readonly ('short' | 'long' | 'live' | 'text')[];
   /** How the bot chooses a platform each week */
-  choosePlatform: (
-    rng: XorShift128Plus,
-    platforms: readonly { id: string; formats: Record<string, number> }[],
-  ) => string;
+  choosePlatform: (platforms: readonly { id: string; formats: Record<string, number> }[]) => string;
   /** How the bot chooses a format for the given platform each week */
-  chooseFormat: (
-    rng: XorShift128Plus,
-    platform: { id: string; formats: Record<string, number> },
-    cluster: { id: string; interests: Record<string, number> },
-  ) => 'short' | 'long' | 'live' | 'text';
+  chooseFormat: () => 'short' | 'long' | 'live' | 'text';
   /** Optional: whether the bot should try to maximize controversy (affects event weights indirectly via choices) */
   controversyBias?: number;
 }
@@ -64,7 +57,6 @@ export function createBalancedStrategy(): StrategyConfig {
     allowedPlatforms,
     allowedFormats,
     choosePlatform: (
-      rng: XorShift128Plus,
       platforms: readonly { id: string; formats: Record<string, number> }[],
     ): string => {
       const clip = platforms.find((p) => p.id === 'cliprush');
@@ -76,11 +68,7 @@ export function createBalancedStrategy(): StrategyConfig {
       if (clip) return 'cliprush';
       return platforms[0]?.id ?? 'cliprush';
     },
-    chooseFormat: (
-      rng: XorShift128Plus,
-      platform: { id: string; formats: Record<string, number> },
-      cluster: { id: string; interests: Record<string, number> },
-    ): 'short' | 'long' => {
+    chooseFormat: (): 'short' | 'long' => {
       // platform and cluster are intentionally unused in simplified strategy
       // Note: cluster is ignored at this simplified level; real implementation uses content tags
       const hasGaming = false; // placeholder: would check cluster.interests.gaming
@@ -100,17 +88,12 @@ export function createControversySpamStrategy(): StrategyConfig {
     allowedPlatforms,
     allowedFormats,
     choosePlatform: (
-      rng: XorShift128Plus,
       platforms: readonly { id: string; formats: Record<string, number> }[],
     ): string => {
       const clip = platforms.find((p) => p.id === 'cliprush');
       return clip ? 'cliprush' : (platforms[0]?.id ?? 'cliprush');
     },
-    chooseFormat: (
-      rng: XorShift128Plus,
-      platform: { id: string; formats: Record<string, number> },
-      cluster: { id: string; interests: Record<string, number> },
-    ): 'short' => {
+    chooseFormat: (): 'short' => {
       // platform and cluster are intentionally unused in simplified strategy
       return 'short';
     },
@@ -127,7 +110,6 @@ export function createDurationLiveStrategy(): StrategyConfig {
     allowedPlatforms,
     allowedFormats,
     choosePlatform: (
-      rng: XorShift128Plus,
       platforms: readonly { id: string; formats: Record<string, number> }[],
     ): string => {
       for (const p of platforms) {
@@ -137,11 +119,7 @@ export function createDurationLiveStrategy(): StrategyConfig {
       }
       return platforms[0]?.id ?? 'cliprush';
     },
-    chooseFormat: (
-      rng: XorShift128Plus,
-      platform: { id: string; formats: Record<string, number> },
-      cluster: { id: string; interests: Record<string, number> },
-    ): 'live' => {
+    chooseFormat: (): 'live' => {
       // platform and cluster are intentionally unused in simplified strategy
       return 'live';
     },
@@ -150,7 +128,7 @@ export function createDurationLiveStrategy(): StrategyConfig {
 }
 
 /** Creates a niche-saturation strategy. */
-export function createNicheSaturationStrategy(clusterId: string): StrategyConfig {
+export function createNicheSaturationStrategy(): StrategyConfig {
   const allowedPlatforms: string[] = ['cliprush', 'deepview'];
   const allowedFormats: readonly ('short' | 'long' | 'live' | 'text')[] = [
     'short',
@@ -161,17 +139,12 @@ export function createNicheSaturationStrategy(clusterId: string): StrategyConfig
     allowedPlatforms,
     allowedFormats,
     choosePlatform: (
-      rng: XorShift128Plus,
       platforms: readonly { id: string; formats: Record<string, number> }[],
     ): string => {
       const clip = platforms.find((p) => p.id === 'cliprush');
       return clip ? 'cliprush' : (platforms[0]?.id ?? 'cliprush');
     },
-    chooseFormat: (
-      rng: XorShift128Plus,
-      platform: { id: string; formats: Record<string, number> },
-      cluster: { id: string; interests: Record<string, number> },
-    ): 'short' | 'long' => {
+    chooseFormat: (): 'short' | 'long' => {
       // platform and cluster are intentionally unused in simplified strategy
       // Always pick the same format to test saturation; prefer short for speed
       return 'short';
@@ -189,17 +162,12 @@ export function createDurationReactionStrategy(): StrategyConfig {
     allowedPlatforms,
     allowedFormats,
     choosePlatform: (
-      rng: XorShift128Plus,
       platforms: readonly { id: string; formats: Record<string, number> }[],
     ): string => {
       const deep = platforms.find((p) => p.id === 'deepview');
       return deep ? 'deepview' : (platforms[0]?.id ?? 'deepview');
     },
-    chooseFormat: (
-      rng: XorShift128Plus,
-      platform: { id: string; formats: Record<string, number> },
-      cluster: { id: string; interests: Record<string, number> },
-    ): 'long' => {
+    chooseFormat: (): 'long' => {
       // platform and cluster are intentionally unused in simplified strategy
       return 'long';
     },
@@ -228,7 +196,7 @@ function simulateWeek(
     time = advanceTime(time);
 
     // Choose platform and format via strategy
-    const platformId = strategy.choosePlatform(rng, platformsConfig);
+    const platformId = strategy.choosePlatform(platformsConfig);
     const platform = platformsConfig.find((p) => p.id === platformId)!;
 
     let format: 'short' | 'long' | 'live' | 'text';
@@ -241,7 +209,7 @@ function simulateWeek(
       );
       if (supported.length > 0) {
         const idx = Math.floor(rng.random() * supported.length);
-        format = supported[idx];
+        format = supported[idx] as 'short' | 'long' | 'live' | 'text';
       } else {
         const allFormats: ('short' | 'long' | 'live' | 'text')[] = [
           'short',
@@ -249,7 +217,7 @@ function simulateWeek(
           'live',
           'text',
         ];
-        format = allFormats[0];
+        format = allFormats[0] as 'short' | 'long' | 'live' | 'text';
       }
     }
 
@@ -269,7 +237,7 @@ function simulateWeek(
     const saturation = Math.max(0.1, 1 - (time.week % 10) * 0.05);
 
     // Calculate reach (cluster is guaranteed non-empty by type, size access is safe)
-    const clusterSize = cluster.size;
+    const clusterSize = cluster!.size;
     const baseReachByPlatform: Record<string, number> = {
       cliprush: 120,
       deepview: 80,
@@ -295,7 +263,7 @@ function simulateWeek(
     // Resolve event (simplified: fixed probability)
     const rand = rng.random();
     let moneyChange = 0;
-    let energyChange = 0;
+    let energyChange;
     let trustChange = 0;
 
     if (rand < 0.6) {
