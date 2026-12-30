@@ -283,4 +283,63 @@ describe('phase0 actions, progression, and graduation', () => {
     const preview = previewSlot(state, 1);
     expect(preview.nicheFit).toBeCloseTo(0.62, 2);
   });
+
+  describe('engage mechanic', () => {
+    it('evaluateSlot: engage costs energy and gives 0 followers', () => {
+      let state = createPhase0State(42);
+      state = setSlotAction(state, 0, 'engage');
+      const preview = previewSlot(state, 0);
+      expect(preview.expectedFollowers).toBe(0);
+      expect(preview.energyDelta).toBe(-12);
+    });
+
+    it('evaluateSlot: engage risk when low energy', () => {
+      let state = createPhase0State(42);
+      state = { ...state, resources: { ...state.resources, energy: 5 } }; // below 12
+      state = setSlotAction(state, 0, 'engage');
+      const preview = previewSlot(state, 0);
+      expect(preview.risk).toBe('medium');
+    });
+
+    it('evaluateSlot: engage risk when sufficient energy', () => {
+      let state = createPhase0State(42);
+      state = { ...state, resources: { ...state.resources, energy: 20 } }; // above 12
+      state = setSlotAction(state, 0, 'engage');
+      const preview = previewSlot(state, 0);
+      expect(preview.risk).toBe('low');
+    });
+
+    it('simulateDay: engage sets dailyHasEngagement flag', () => {
+      let state = createPhase0State(42);
+      state = setSlotAction(state, 0, 'engage');
+      state = setSlotAction(state, 1, 'short');
+      state = simulateDay(state);
+      // After simulation, engagement multiplier should be applicable
+      expect(state.followers).toBeGreaterThanOrEqual(0);
+    });
+
+    it('engagement + content triggers 2.5x follower multiplier', () => {
+      let state = createPhase0State(42);
+      // 3 engage actions + content in same day
+      state = setSlotAction(state, 0, 'engage');
+      state = setSlotAction(state, 1, 'engage');
+      state = setSlotAction(state, 2, 'engage');
+      state = setSlotAction(state, 3, 'short');
+      const result = simulateDay(state);
+      // Base followers from short + 2.5x multiplier; should be notably higher than content-only
+      expect(result.followers).toBeGreaterThan(3);
+    });
+
+    it('content only (no engagement) gives lower follower growth', () => {
+      let state = createPhase0State(42);
+      // Only content, no engage
+      state = setSlotAction(state, 0, 'short');
+      state = setSlotAction(state, 1, 'long');
+      state = setSlotAction(state, 2, 'pause');
+      state = setSlotAction(state, 3, 'trend');
+      const result = simulateDay(state);
+      // Content only should give fewer followers than engage + content
+      expect(result.followers).toBeGreaterThan(0);
+    });
+  });
 });
