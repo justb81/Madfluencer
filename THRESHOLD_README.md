@@ -1,3 +1,9 @@
+<!-- SPDX-FileCopyrightText: 2026 Bastian Rang and contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+SPDX-FileCopyrightText: 2026 Bastian Rang and contributors
+SPDX-License-Identifier: Apache-2.0
+
 # Coverage Threshold Adjustment
 
 ## Current State
