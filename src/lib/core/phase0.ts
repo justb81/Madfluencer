@@ -23,7 +23,7 @@ import {
   type XorShift128Plus,
 } from './index.js';
 
-export type Phase0ActionId = 'short' | 'long' | 'live' | 'trend' | 'pause';
+export type Phase0ActionId = 'short' | 'long' | 'live' | 'trend' | 'pause' | 'engage';
 export type ContentActionId = 'short' | 'long' | 'live';
 export type PlatformId = 'cliprush' | 'deepview';
 export type RiskLevel = 'low' | 'medium' | 'high';
@@ -180,12 +180,13 @@ const BASE_ENERGY_COST: Record<Phase0ActionId, number> = {
   live: 34,
   trend: 10,
   pause: -26,
+  engage: 12,
 };
 
 const FOLLOWER_CONVERSION: Record<ContentActionId, number> = {
-  short: 0.14,
-  long: 0.18,
-  live: 0.22,
+  short: 0.06,
+  long: 0.09,
+  live: 0.12,
 };
 
 const INCOME_PER_REACH: Record<ContentActionId, number> = {
@@ -444,6 +445,29 @@ function evaluateSlot(
       trustDelta: 1,
       burnoutDelta: -burnoutRecovery,
       risk: 'low',
+      formatFactor: 1,
+      nicheFit: 1,
+      saturation: 1,
+      warnings,
+      factorImpacts,
+    };
+  }
+
+  if (plan.action === 'engage') {
+    // Engagement: interact with other creators' content to boost algorithm visibility
+    // Costs energy, no direct followers, but multiplies follower gain from content slots same day
+    // Energy cost reflects the effort of meaningful interaction (likes, comments)
+    const engagementCost = BASE_ENERGY_COST.engage;
+
+    return {
+      expectedReach: 0,
+      expectedFollowers: 0,
+      expectedIncome: 0,
+      energyDelta: -engagementCost,
+      trendDelta: 0,
+      trustDelta: 0,
+      burnoutDelta: 0,
+      risk: energyBefore < engagementCost ? 'medium' : 'low',
       formatFactor: 1,
       nicheFit: 1,
       saturation: 1,
@@ -795,6 +819,10 @@ export function simulateDay(state: Phase0State): Phase0State {
 
   const slots: SlotOutcome[] = [];
 
+  // Track daily engagement and content status for multiplier
+  let dailyHasEngagement = false;
+  let dailyHasContent = false;
+
   for (let i = 0; i < state.currentPlan.length; i += 1) {
     const plan = state.currentPlan[i]!;
     const calc = evaluateSlot(state, i, plan, energy, burnout, trendKnowledge, recentActions);
@@ -831,8 +859,12 @@ export function simulateDay(state: Phase0State): Phase0State {
     if (isContentAction(plan.action)) {
       platformFollowers[plan.platformId] += followersGained;
       recentActions = [...recentActions, plan.action];
+      dailyHasContent = true;
     } else if (plan.action === 'pause') {
       recentActions = recentActions.slice(0, Math.max(0, recentActions.length - 2));
+    } else if (plan.action === 'engage') {
+      dailyHasEngagement = true;
+      // Engagement does not directly add followers; multiplier applied below
     }
 
     totalReach += reach;
@@ -861,6 +893,13 @@ export function simulateDay(state: Phase0State): Phase0State {
       liveViewers,
       warnings: calc.warnings,
     });
+  }
+
+  // Engagement multiplier: interacting with other creators' content boosts
+  // algorithm visibility, amplifying follower gain from your own content
+  const ENGAGEMENT_MULTIPLIER = 2.5; // 2.5x when engagement + content same day
+  if (dailyHasEngagement && dailyHasContent) {
+    totalFollowersGained = Math.round(totalFollowersGained * ENGAGEMENT_MULTIPLIER);
   }
 
   // Overnight recovery between days
