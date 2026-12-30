@@ -296,6 +296,8 @@ export const de = {
   'toast.loadedSave': 'Spielstand geladen.',
   'toast.noSaveFound': 'Keinen gespeicherten Spielstand gefunden.',
   'toast.saveCreated': 'Spielstand gespeichert.',
+  'overview.saveGame': 'Spielstand speichern',
+  'overview.loadGame': 'Spielstand laden',
 } as const;
 
 export type TranslationKey = keyof typeof de;
