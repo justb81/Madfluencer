@@ -13,7 +13,7 @@
 import { browser } from '$app/environment';
 import type { Phase0State } from './core/phase0.js';
 
-// --- localStorage helpers ----------------------------------------------------
+// --- localStorage helpers -------------------------------------------------
 
 function getLocalStorageValue<T>(key: string): T | null {
   if (!browser) return null;
@@ -34,17 +34,16 @@ function setLocalStorageValue<T>(key: string, value: T): void {
   }
 }
 
-// --- Public API --------------------------------------------------------------
+// --- Public API ----------------------------------------------------------
 
 /**
  * Save the full Phase0 game state to localStorage.
+ *
+ * This function is browser-only and intentionally inert during SSR/prerender.
  */
 export function saveGameState(state: Phase0State): void {
-  const serialized = JSON.stringify(state);
-  if (browser) {
-    setLocalStorageValue('current_game', serialized);
-  }
-  // else: SSR — nothing to do
+  if (!browser) return;
+  setLocalStorageValue('current_game_save', state);
 }
 
 /**
@@ -53,7 +52,7 @@ export function saveGameState(state: Phase0State): void {
  */
 export function loadGameState(): Phase0State | null {
   if (!browser) return null;
-  const val = getLocalStorageValue<Phase0State>('current_game');
+  const val = getLocalStorageValue<Phase0State>('current_game_save');
   if (val && 'seed' in val) {
     return JSON.parse(JSON.stringify(val)) as Phase0State;
   }
@@ -65,5 +64,5 @@ export function loadGameState(): Phase0State | null {
  */
 export function clearGameState(): void {
   if (!browser) return;
-  localStorage.removeItem('current_game');
+  localStorage.removeItem('current_game_save');
 }
