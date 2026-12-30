@@ -34,6 +34,7 @@ import {
 } from '$lib/core/phase0.js';
 import { toast } from '$lib/state/toast.svelte.js';
 import { t, tDynamic } from '$lib/utils/i18n.js';
+import { loadGameState, saveGameState } from '$lib/persistence.svelte.js';
 
 export type GameView = 'overview' | 'planner' | 'actions' | 'report' | 'elevator';
 
@@ -132,6 +133,22 @@ class GameStore {
     this.state = createPhase0State(nextSeed);
     this.activeView = 'overview';
     toast.info(t('toast.newRun'));
+  }
+
+  async loadFromStorage(): Promise<void> {
+    const loaded = await loadGameState();
+    if (loaded) {
+      this.state = loaded;
+      this.activeView = 'overview';
+      toast.success(t('toast.loadedSave'));
+    } else {
+      toast.info(t('toast.noSaveFound'));
+    }
+  }
+
+  saveToStorage(): void {
+    saveGameState(this.state);
+    toast.success(t('toast.saveCreated'));
   }
 }
 

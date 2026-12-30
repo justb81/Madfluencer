@@ -268,13 +268,24 @@
           {t('overview.weekSummaryTitle', { days: game.weekSummary.daysPlayed })}
         </h3>
         {#if game.state.completedDays > 0}
-          <button
-            type="button"
-            onclick={() => game.reset()}
-            class="min-h-8 rounded-control border border-line px-2.5 py-1 text-caption text-slate-400 hover:bg-surface-raised hover:text-slate-200"
-          >
-            {t('overview.newRun')}
-          </button>
+          <div class="flex gap-2">
+            <button
+              type="button"
+              onclick={() => game.saveToStorage()}
+              class="hover:bg-success-100 hover:text-success-200 min-h-8 rounded-control border border-success px-2.5 py-1 text-caption text-success"
+              title={t('toast.saveCreated')}
+            >
+              {t('overview.saveGame')}
+            </button>
+            <button
+              type="button"
+              onclick={() => game.loadFromStorage()}
+              class="border-info text-info hover:bg-info-100 hover:text-info-200 min-h-8 rounded-control border px-2.5 py-1 text-caption"
+              title={t('toast.noSaveFound')}
+            >
+              {t('overview.loadGame')}
+            </button>
+          </div>
         {/if}
       </div>
 
