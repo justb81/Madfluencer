@@ -293,6 +293,9 @@ export const de = {
   'toast.graduationReady': 'Meilenstein erreicht! Einladung ins WG-Haus verfügbar.',
   'toast.enteredWg': 'Willkommen im WG-Haus! Aufzug freigeschaltet.',
   'toast.newRun': 'Neuer Phase-0-Durchlauf gestartet.',
+  'toast.loadedSave': 'Spielstand geladen.',
+  'toast.noSaveFound': 'Keinen gespeicherten Spielstand gefunden.',
+  'toast.saveCreated': 'Spielstand gespeichert.',
 } as const;
 
 export type TranslationKey = keyof typeof de;
