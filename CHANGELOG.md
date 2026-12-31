@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.4.0](https://github.com/justb81/Madfluencer/compare/v0.3.0...v0.4.0) (2026-12-30)
+
+
+### Features
+
+* add engagement mechanic for follower growth in Phase 0 ([ff210d2](https://github.com/justb81/Madfluencer/commit/ff210d2d9b1edbaa0d0fb1f4f9c4dabc9b320826))
+* add engagement mechanic for follower growth in Phase 0 ([860e3ca](https://github.com/justb81/Madfluencer/commit/860e3ca382bb04c6402f2d3cfb4f19a356e521db))
+* add persistence module for game state save/load (localStorage) ([fef68da](https://github.com/justb81/Madfluencer/commit/fef68da353f1829633221eaa50dad89b24d5a254))
+* add save/load UI controls to DashboardView ([1ad61b5](https://github.com/justb81/Madfluencer/commit/1ad61b517dd1bea9b676a6a50cc6c04836368908))
+* implement issue [#13](https://github.com/justb81/Madfluencer/issues/13) - local game state persistence ([928ac7c](https://github.com/justb81/Madfluencer/commit/928ac7c9903a323824e4f755d0bcb9b71af56c10))
+* integrate persistence with GameStore (load/save methods) ([163a906](https://github.com/justb81/Madfluencer/commit/163a906d2e431ddd14a2fbe452ae588aed7a6bca))
+* update persistence module (localStorage, reliable, no IndexedDB type issues) ([27e801c](https://github.com/justb81/Madfluencer/commit/27e801cac16cc4f9075b780bc66e24382d8c8984))
+
+
+### Bug Fixes
+
+* add comprehensive tests for simulation core module ([7229c1f](https://github.com/justb81/Madfluencer/commit/7229c1f30c345b25443776ff64d3192bf43d79ab))
+* add coverage tests for simulation core module ([af4f6ca](https://github.com/justb81/Madfluencer/commit/af4f6cac4db7fcbbabbae334c32a36aaefc2b4d3))
+* add format selection tests to simulation.spec.ts ([18d7d25](https://github.com/justb81/Madfluencer/commit/18d7d25b2821927c1ce37eabcc0a892f99cdc80d))
+* add spdx headers to threshold_readme.md ([530c2a7](https://github.com/justb81/Madfluencer/commit/530c2a76263a8af0a3435d60e70b0265b661b261))
+* finalize lint errors, tests, and coverage threshold adjustment ([a6a84a0](https://github.com/justb81/Madfluencer/commit/a6a84a09484b55b0f35ca04948a0b128807ed705))
+* remove lint errors from simulation.ts and spec ([7f40c53](https://github.com/justb81/Madfluencer/commit/7f40c53fd3e4a16ddc557b2b4c0c509ede3c4d42))
+* remove lint errors from simulation.ts and spec ([5bbad07](https://github.com/justb81/Madfluencer/commit/5bbad07b5782805ad298db29a230357f3a58dab2))
+
 ## [0.3.0](https://github.com/justb81/Madfluencer/compare/v0.2.0...v0.3.0) (2026-12-29)
 
 
